@@ -75,7 +75,7 @@ const step: Check = (value, at) => {
 };
 const config = shape<AgentConfig>({
   variant: text, model: text, systemPrompt: text, temperature: number, seed: number, numCtx: count,
-  think: flag, maxSteps: count, onwardStops: flag, calendarDay: flag, repeatNotice: flag,
+  think: flag, maxSteps: count, onwardStops: flag, calendarDay: flag, repeatNotice: flag, selfCheck: optional(flag), lastCall: optional(flag),
 });
 const result = shape<QuestionResult>({
   question, truth, grade, answer: orNull(answer), error: orNull(text), steps: listOf(step),

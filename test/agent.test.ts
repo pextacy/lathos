@@ -4,8 +4,11 @@ import type { AddressInfo } from "node:net";
 import { homedir } from "node:os";
 import { test } from "node:test";
 import { askAgent, ollamaUrl } from "../src/agent.ts";
+import { contradiction } from "../src/check.ts";
 import { VARIANTS } from "../src/config.ts";
 import { loadTimetable } from "../src/solver.ts";
+import { callTool } from "../src/tools.ts";
+import type { Step } from "../src/types.ts";
 
 /** Runs one question against a stub Ollama that gives the same reply every time. */
 async function ask(status: number, body: string, variant = "baseline") {
@@ -66,4 +69,43 @@ test("a reply without token counts is an error, not a count of 0", async () => {
   const r = await ask(200, JSON.stringify({ message: { content: "Yes" } }));
   assert.equal(r.answer, null);
   assert.match(r.error!, /^Ollama reply\.prompt_eval_count: expected a whole number/);
+});
+
+test("only last-call answers at the step limit", async () => {
+  const both = JSON.stringify({
+    message: { content: JSON.stringify({ canGetHome: false, trains: [], arrival: null }), tool_calls: [{ function: { name: "change_time", arguments: { station: "Harbour" } } }] }, ...counts,
+  });
+  assert.equal((await ask(200, both)).answer, null);
+  const r = await ask(200, both, "last-call");
+  assert.deepEqual([r.answer?.canGetHome, r.error], [false, null]);
+  assert.equal(r.steps.filter((s) => s.kind === "chat").length, 13);
+});
+
+test("the self-check sends an unsupported yes back, twice at most, and never touches a no", async () => {
+  const checks = (r: Awaited<ReturnType<typeof ask>>) => r.steps.filter((s) => s.kind === "tool" && s.name === "self_check").length;
+  const yes = reply({ canGetHome: true, trains: ["T362"], arrival: null });
+  assert.equal(checks(await ask(200, yes)), 0);
+  const r = await ask(200, yes, "self-check");
+  assert.equal(checks(r), 2);
+  assert.deepEqual(r.answer?.trains, ["T362"]);
+  const no = await ask(200, reply({ canGetHome: false, trains: [], arrival: null }), "self-check");
+  assert.equal(no.steps.filter((s) => s.kind === "chat").length, 2);
+});
+
+test("a contradiction is found only in what the agent has seen", () => {
+  const t = loadTimetable();
+  const see = (name: string, args: Record<string, unknown>): Step =>
+    ({ kind: "tool", startedMs: 0, durationMs: 0, name, arguments: args, ...callTool(t, name, args) });
+  const yes = (...trains: string[]) => ({ canGetHome: true, trains, arrival: null });
+  const opened = (...ids: string[]) => ids.map((id) => see("stops", { train_id: id }));
+  assert.match(contradiction(yes("T401", "T362"), opened("T362"))!, /T401, but never looked/);
+  assert.equal(contradiction(yes("T401", "T362"), opened("T401", "T362")),
+    "T401 reaches Crossgate at 00:57, but T362 leaves there at 00:44.");
+  assert.equal(contradiction(yes("T463", "T362"), opened("T463", "T362")), null);
+  assert.equal(contradiction(yes("T964", "T379"), opened("T964", "T379")), null, "2 minutes look fine until the change time is known");
+  const trip = { from: "Millbrook", home: "Eastwick" };
+  assert.equal(contradiction(yes("T463", "T362"), opened("T463", "T362"), trip), null);
+  assert.equal(contradiction(yes("T463"), opened("T463"), trip), "T463 does not take you to Eastwick.");
+  assert.equal(contradiction(yes("T362"), opened("T362"), trip), "T362 does not leave from Millbrook.");
+  assert.match(contradiction(yes("T964", "T379"), [...opened("T964", "T379"), see("change_time", { station: "Crossgate" })])!, /changing takes 4 minutes/);
 });

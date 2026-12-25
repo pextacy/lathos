@@ -10,8 +10,13 @@ const KEYS = "calendarDay,from,id,serviceDay,text,time,to,type";
 const MIDNIGHT = 24 * 60;
 const COACHING = /remember|careful|keep in mind|note that|bear in mind|service day|timetable|minutes to change/i;
 
-export function loadQuestions(): Question[] {
-  return parseQuestions(JSON.parse(readFileSync(new URL("../data/questions.json", import.meta.url), "utf8")));
+/** "new" holds 40 more questions that no change to the agent was tried on before it was final. */
+export type QuestionSet = "main" | "new";
+const FILES: Record<QuestionSet, string> = { main: "questions.json", new: "questions-new.json" };
+const PREFIX: Record<QuestionSet, string> = { main: "q", new: "n" };
+
+export function loadQuestions(set: QuestionSet = "main"): Question[] {
+  return parseQuestions(JSON.parse(readFileSync(new URL(`../data/${FILES[set]}`, import.meta.url), "utf8")));
 }
 
 /** Impossible with 4-minute changes, but possible if a change took 2. */
@@ -20,7 +25,7 @@ export function isNearMiss(t: Timetable, q: Question): boolean {
   return !solve(t, q).canGetHome && solve(quick, q).canGetHome;
 }
 
-function hasDirectTrain(t: Timetable, q: Question): boolean {
+export function hasDirectTrain(t: Timetable, q: Question): boolean {
   return t.trains.some((train) => {
     const names = train.stops.map((s) => s.station);
     return train.day === q.serviceDay && names.includes(q.from) && names.indexOf(q.to) > names.indexOf(q.from);
@@ -28,7 +33,7 @@ function hasDirectTrain(t: Timetable, q: Question): boolean {
 }
 
 /** Returns one line per problem; an empty list means the set is sound. */
-export function checkQuestions(t: Timetable, questions: Question[]): string[] {
+export function checkQuestions(t: Timetable, questions: Question[], set: QuestionSet = "main"): string[] {
   const problems: string[] = [];
   const expect = (ok: boolean, message: string) => { if (!ok) problems.push(message); };
 
@@ -43,7 +48,7 @@ export function checkQuestions(t: Timetable, questions: Question[]): string[] {
 
   questions.forEach((q, i) => {
     const say = (ok: boolean, message: string) => expect(ok, `${q.id}: ${message}`);
-    say(q.id === `q${String(i + 1).padStart(2, "0")}`, `id is out of order at position ${i + 1}`);
+    say(q.id === `${PREFIX[set]}${String(i + 1).padStart(2, "0")}`, `id is out of order at position ${i + 1}`);
     say(Object.keys(q).sort().join() === KEYS, "has missing or extra fields");
 
     const same = (found: string[], wanted: string[]) => found.sort().join() === wanted.sort().join();
@@ -83,14 +88,19 @@ export function checkQuestions(t: Timetable, questions: Question[]): string[] {
 
 if (import.meta.main) {
   const t = loadTimetable();
-  const questions = loadQuestions();
-  for (const q of questions) {
+  const main = loadQuestions(), fresh = loadQuestions("new");
+  for (const q of [...main, ...fresh]) {
     const truth = solve(t, q);
     const legs = truth.legs.map((l) => `${l.train} ${l.from} ${l.depart} - ${l.to} ${l.arrive}`).join(", ");
     const answer = truth.canGetHome ? `yes, ${truth.arrival}: ${legs}` : `no${isNearMiss(t, q) ? " (a change is 1 or 2 minutes short)" : ""}`;
     console.log(`${q.id}  ${q.type.padEnd(14)}  ${q.serviceDay.padEnd(7)}  ${q.text}\n     ${answer}`);
   }
-  const problems = checkQuestions(t, questions);
-  console.log(problems.length ? `\n${problems.length} problems:\n${problems.join("\n")}` : `\nAll ${questions.length} questions check out.`);
+  const trip = (q: Question) => [q.from, q.to, q.time, q.serviceDay].join();
+  const known = new Set(main.map(trip));
+  const problems = [
+    ...checkQuestions(t, main), ...checkQuestions(t, fresh, "new"),
+    ...fresh.filter((q) => known.has(trip(q))).map((q) => `${q.id}: the same trip is in the main set`),
+  ];
+  console.log(problems.length ? `\n${problems.length} problems:\n${problems.join("\n")}` : `\nAll ${main.length + fresh.length} questions check out.`);
   if (problems.length) process.exitCode = 1;
 }

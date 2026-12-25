@@ -15,7 +15,7 @@ import type { Question, QuestionResult, RunFile, Timetable } from "./types.ts";
 const ROOT = join(import.meta.dirname, "..");
 const RUNS = join(ROOT, "runs");
 const USAGE =
-  'Usage: npm run run:all -- --variant baseline --note "..." [--limit n] [--only q01,q02]\n' +
+  'Usage: npm run run:all -- --variant baseline --note "..." [--set new] [--limit n] [--only q01,q02]\n' +
   "       npm run run:all -- --resume runs/x.json";
 
 async function ollamaVersion(): Promise<string | null> {
@@ -105,13 +105,15 @@ async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       variant: { type: "string" }, note: { type: "string" }, limit: { type: "string" },
-      only: { type: "string" }, resume: { type: "string" }, help: { type: "boolean" },
+      only: { type: "string" }, set: { type: "string" }, resume: { type: "string" }, help: { type: "boolean" },
     },
   });
   if (values.help) return console.log(USAGE);
 
   const t = loadTimetable();
-  const all = loadQuestions();
+  if (values.set !== undefined && values.set !== "main" && values.set !== "new") throw new Error("--set must be main or new");
+  // A resumed run says itself which set it is from.
+  const all = values.resume === undefined ? loadQuestions(values.set) : [...loadQuestions(), ...loadQuestions("new")];
   const version = await ollamaVersion();
   if (!version) throw new Error(`Ollama does not answer at ${ollamaUrl("")}.`);
   const machine: RunFile["machine"] = {
@@ -141,7 +143,7 @@ async function main(): Promise<void> {
     questions = select(all, values.limit, values.only);
     const startedAt = new Date().toISOString();
     const partial = questions.length < all.length;
-    const runId = `${startedAt.slice(0, 19).replaceAll(":", "-")}-${variant}${partial ? "-partial" : ""}`;
+    const runId = `${startedAt.slice(0, 19).replaceAll(":", "-")}-${variant}${values.set === "new" ? "-new" : ""}${partial ? "-partial" : ""}`;
     path = join(RUNS, `${runId}.json`);
     run = {
       runId, startedAt, finishedAt: null, note: values.note ?? "",
@@ -192,7 +194,10 @@ async function main(): Promise<void> {
       printResult(result);
     }
   } finally {
-    await flushTracing();
+    if (!(await flushTracing())) {
+      run.note += " [some traces were not delivered]";
+      save(path, run);
+    }
     printSummary(run, questions.length);
     console.log(`Saved ${path}`);
     if (run.finishedAt === null) console.log(`Continue with: npm run run:all -- --resume ${path}`);

@@ -35,16 +35,18 @@ npm run run:all -- --variant baseline --note "first"
 | `calendar-day` | `departures` takes the day by name and picks the timetable itself |
 | `repeat-notice` | a repeated identical tool call gets a notice, not the same result again |
 | `procedure` | the instructions also describe an order in which to search |
-| `combined` | all four changes at once |
+| `self-check` | a yes is compared with the tool results already seen, and a contradiction is handed back |
+| `last-call` | at the step limit the agent is asked for its answer, not cut off |
+| `combined` | all six changes at once |
 
 Each run is saved in `runs/` after every question. Ctrl-C stops after the current question, and `--resume runs/<file>.json` continues.
 
-The full set, with the baseline twice to see how much results move by themselves:
+The full measurement, with the baseline twice to see how much results move by themselves:
 ```sh
-for v in baseline baseline onward-stops calendar-day repeat-notice; do
-  caffeinate -i npm run run:all -- --variant "$v" --note "final" || break
-done
+caffeinate -i sh src/final.sh
 ```
+It ends with `data/questions-new.json`: 40 random trips that no change to the agent was tried on. The rule that picks the setting for them is in the script and was committed before the runs.
+
 `caffeinate -i` keeps a Mac awake; leave it out on other systems, and turn sleep off there. A computer that falls asleep makes requests time out, and those count as wrong answers.
 
 ## Compare and show

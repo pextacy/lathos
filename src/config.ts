@@ -48,8 +48,10 @@ export const VARIANTS: Record<string, AgentConfig> = {
   "calendar-day": { ...baseline, variant: "calendar-day", calendarDay: true },
   "repeat-notice": { ...baseline, variant: "repeat-notice", repeatNotice: true },
   procedure: { ...baseline, variant: "procedure", systemPrompt: baselinePrompt + procedure },
+  "self-check": { ...baseline, variant: "self-check", selfCheck: true },
+  "last-call": { ...baseline, variant: "last-call", lastCall: true },
   combined: {
     ...baseline, variant: "combined", systemPrompt: baselinePrompt + procedure,
-    onwardStops: true, calendarDay: true, repeatNotice: true,
+    onwardStops: true, calendarDay: true, repeatNotice: true, selfCheck: true, lastCall: true,
   },
 };

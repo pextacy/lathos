@@ -105,6 +105,10 @@ export interface AgentConfig {
   calendarDay: boolean;
   /** A repeated identical tool call gets a notice in place of the same result. */
   repeatNotice: boolean;
+  /** A yes is compared with the tool results the agent has already seen, and a contradiction is handed back. */
+  selfCheck?: boolean;
+  /** At the step limit the agent is asked for its answer, where the baseline gives none. */
+  lastCall?: boolean;
 }
 
 export interface AgentResult {

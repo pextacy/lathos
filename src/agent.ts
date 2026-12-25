@@ -1,3 +1,5 @@
+import { contradiction } from "./check.ts";
+import type { Ends } from "./check.ts";
 import { parseOllamaReply } from "./contracts.ts";
 import type { OllamaReply } from "./contracts.ts";
 import { isClock } from "./time.ts";
@@ -9,6 +11,8 @@ import type { AgentConfig, AgentResult, Answer, ChatMessage, ChatStep, Step, Tim
 const REQUEST_TIMEOUT_MS = 240_000;
 // Stops a runaway reply. The longest one in the first runs was 782 tokens.
 const MAX_OUTPUT_TOKENS = 1024;
+/** How often one question may be sent back by the self-check. */
+const MAX_CHECKS = 2;
 
 const answerSchema = {
   type: "object",
@@ -18,6 +22,13 @@ const answerSchema = {
     arrival: { type: ["string", "null"] },
   },
   required: ["canGetHome", "trains", "arrival"],
+};
+
+/** With the self-check, the agent also says how it understood the trip. */
+const checkedSchema = {
+  ...answerSchema,
+  properties: { from: { type: "string" }, home: { type: "string" }, ...answerSchema.properties },
+  required: ["from", "home", ...answerSchema.required],
 };
 
 export function ollamaUrl(path: string): string {
@@ -76,12 +87,23 @@ function parseAnswer(content: string): Answer {
   return { canGetHome, trains, arrival: isClock(arrival) ? arrival : null };
 }
 
+/** null when the agent did not name two different stations. */
+function parseEnds(t: Timetable, content: string): Ends | null {
+  try {
+    const { from, home } = JSON.parse(content) as Partial<Ends>;
+    return from !== home && t.stations.includes(from!) && t.stations.includes(home!) ? { from: from!, home: home! } : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function askAgent(t: Timetable, questionText: string, config: AgentConfig): Promise<AgentResult> {
   const start = performance.now();
   const elapsed = () => Math.round(performance.now() - start);
   const steps: Step[] = [];
   const offered = toolsFor(config);
   const seen = new Set<string>();
+  let ends: Ends | null = null;
   const messages: ChatMessage[] = [
     { role: "system", content: config.systemPrompt },
     { role: "user", content: questionText },
@@ -91,7 +113,7 @@ export async function askAgent(t: Timetable, questionText: string, config: Agent
     const tools = final ? [] : offered;
     const step = await withChat({ config, messages: [...messages], tools }, async (): Promise<ChatStep> => {
       const startedMs = elapsed();
-      const body = await requestChat(config, messages, final ? { format: answerSchema } : { tools });
+      const body = await requestChat(config, messages, final ? { format: config.selfCheck ? checkedSchema : answerSchema } : { tools });
       return {
         kind: "chat",
         startedMs,
@@ -126,14 +148,49 @@ export async function askAgent(t: Timetable, questionText: string, config: Agent
     messages.push({ role: "tool", content: step.result, toolName: call.name });
   }
 
+  async function finalAnswer(): Promise<Answer> {
+    messages.push({
+      role: "user",
+      content: config.selfCheck
+        ? "Give your final answer as JSON with the fields from (the station where they are), home (their home station), canGetHome, trains and arrival."
+        : "Give your final answer as JSON with the fields canGetHome, trains and arrival.",
+    });
+    const { content } = await chat(true);
+    ends = config.selfCheck ? parseEnds(t, content) : null;
+    return parseAnswer(content);
+  }
+
+  /** Made by the loop, not by the model, but recorded like a tool so that the trace shows it. */
+  async function selfCheck(answer: Answer): Promise<string | null> {
+    const call = { name: "self_check", arguments: { trains: answer.trains } };
+    const description = "Compares the answer with the tool results already seen. Called by the loop, not by the model.";
+    let problem: string | null = null;
+    const step = await withTool({ ...call, description }, async (): Promise<ToolStep> => {
+      const startedMs = elapsed();
+      problem = contradiction(answer, steps, ends);
+      const result = JSON.stringify({ message: problem ?? "The answer fits what the tools returned." });
+      return { kind: "tool", startedMs, durationMs: elapsed() - startedMs, ...call, result, error: false };
+    });
+    steps.push(step);
+    return problem;
+  }
+
   async function loop(): Promise<Answer> {
+    let checks = 0;
     for (let i = 0; i < config.maxSteps; i++) {
       const { toolCalls } = await chat(false);
       if (toolCalls.length === 0) {
-        messages.push({ role: "user", content: "Give your final answer as JSON with the fields canGetHome, trains and arrival." });
-        return parseAnswer((await chat(true)).content);
+        const answer = await finalAnswer();
+        const problem = config.selfCheck && checks < MAX_CHECKS && i + 1 < config.maxSteps ? await selfCheck(answer) : null;
+        if (!problem) return answer;
+        checks++;
+        messages.push({ role: "user", content: `Your answer does not fit what the tools returned. ${problem} Use the tools to find a journey that works, then answer again.` });
       }
       for (const call of toolCalls) await runTool(call);
+    }
+    if (config.lastCall) {
+      messages.push({ role: "user", content: "You cannot look anything up any more. Decide with what the tools have returned." });
+      return finalAnswer();
     }
     throw new Error(`Step limit reached: still calling tools after ${config.maxSteps} chat calls`);
   }
