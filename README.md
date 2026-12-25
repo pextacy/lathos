@@ -2,6 +2,8 @@
 
 > "Can I still get home tonight?" An agent that answers, and the traces that show when it is wrong.
 
+**[lathos.vercel.app](https://lathos.vercel.app)**: play against the agent, plan a trip, and open every answer span by span.
+
 An entry for the Sentry Agent Tracing Challenge on DEV. A small agent answers questions about the last trains home on a fictional railway. The timetable is ours, so a plain solver knows the right answer to all 40 questions. Every mistake is certain, and its Sentry trace shows where it began.
 
 ## What you need
