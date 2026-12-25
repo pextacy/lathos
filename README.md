@@ -42,7 +42,7 @@ npm run run:all -- --variant baseline --note "first"
 
 Each run is saved in `runs/` after every question. Ctrl-C stops after the current question, and `--resume runs/<file>.json` continues.
 
-The full measurement, with the baseline twice to see how much results move by themselves:
+The final measurement, most important runs first:
 ```sh
 caffeinate -i sh src/final.sh
 ```
