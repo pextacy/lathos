@@ -1,0 +1,34 @@
+{
+  "name": "lathos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Can I still get home tonight? An agent that answers, and the traces that show when it is wrong.",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "ask": "node src/ask.ts",
+    "run:all": "node src/run.ts",
+    "report": "node src/report.ts",
+    "web:data": "node src/build-web.ts",
+    "web:trips": "node src/build-trips.ts",
+    "web:dev": "next dev",
+    "web:build": "next build",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && node src/check-questions.ts"
+  },
+  "dependencies": {
+    "@sentry/node": "^11.29.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

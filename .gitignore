@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.env*
+runs/*.tmp
+*.log
+*.pem
+.vercel/
+.claude/
+
+# Working notes and the unpublished post
+docs/CLAUDE.md
+docs/PHASES.md
+docs/PLAN.md
+docs/PRD.md
+docs/POST.md
+
+# The first version of the site, replaced by app/
+web/
+.vercel
