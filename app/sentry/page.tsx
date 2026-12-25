@@ -65,7 +65,7 @@ export default function SentryPage() {
       <Part title="On this site">
         <p>{traced === 0
           ? "The runs shown here were recorded with Sentry off. Their steps were saved to a file, and the span view is rebuilt from it."
-          : `${traced} of the ${runs.length} runs shown here were sent to Sentry. The span view is rebuilt from the saved file of each run.`}</p>
+          : `${traced} of the ${runs.length} runs shown here were recorded with Sentry on. The span view is rebuilt from the saved file of each run.`}</p>
       </Part>
     </>
   );

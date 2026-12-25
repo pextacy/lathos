@@ -206,3 +206,5 @@ try {
   console.error((e as Error).message);
   process.exitCode = 1;
 }
+// A Sentry connection that never closes must not keep the next run waiting.
+process.exit();

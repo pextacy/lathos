@@ -32,9 +32,13 @@ type Part =
 const AGENT = "Lathos";
 const SPAN_ERROR = 2;
 const FLUSH_TIMEOUT_MS = 15_000;
+const SEND_TIMEOUT_MS = 20_000;
+/** Waits before trying again when the network fails. A refusal by Sentry is final and is not repeated. */
+const RETRY_AFTER_MS = [1_000, 5_000, 15_000];
 
 let enabled = false;
 let undelivered = 0;
+const sending = new Set<Promise<unknown>>();
 const current = new AsyncLocalStorage<{ attributes: Attributes; agentSpan: Sentry.Span }>();
 
 export function initTracing(): boolean {
@@ -64,17 +68,37 @@ function countingTransport(options: Parameters<typeof Sentry.makeNodeTransport>[
   const transport = Sentry.makeNodeTransport(options);
   return {
     ...transport,
-    async send(envelope: Parameters<typeof transport.send>[0]) {
-      let delivered = false;
-      try {
-        const response = await transport.send(envelope);
-        delivered = response.statusCode === 200;
-        return response;
-      } finally {
-        if (!delivered) undelivered++;
-      }
+    send(envelope: Parameters<typeof transport.send>[0]) {
+      const sent = deliver(() => transport.send(envelope));
+      sending.add(sent);
+      const done = () => sending.delete(sent);
+      sent.then(done, done);
+      return sent;
     },
   };
+}
+
+async function deliver<T extends { statusCode?: number }>(send: () => PromiseLike<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await withTimeout(send(), SEND_TIMEOUT_MS);
+      if (response.statusCode !== 200) undelivered++;
+      return response;
+    } catch (e) {
+      const wait = RETRY_AFTER_MS[attempt];
+      if (wait === undefined) {
+        undelivered++;
+        throw e;
+      }
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+
+function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("Sentry did not reply in time")), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
 
 export async function withQuestion<T>(
@@ -186,7 +210,12 @@ export async function withTool<T extends ToolResult>(info: ToolInfo, fn: () => T
 /** Call before the process exits. Never throws: losing a trace must not lose a run. False when traces were lost. */
 export async function flushTracing(): Promise<boolean> {
   if (!enabled) return true;
-  const sent = await Sentry.flush(FLUSH_TIMEOUT_MS).catch(() => false);
+  let sent = await Sentry.flush(FLUSH_TIMEOUT_MS).catch(() => false);
+  // A delivery that is being tried again is no longer known to the SDK, so wait for those here.
+  if (sending.size) {
+    await Promise.allSettled(sending);
+    sent = true;
+  }
   if (!sent) console.warn("Sentry: not every trace was sent before the timeout.");
   if (undelivered) console.warn(`Sentry: ${undelivered} deliveries failed; traces are missing. Check SENTRY_DSN.`);
   const complete = sent && undelivered === 0;

@@ -34,6 +34,8 @@ npm run run:all -- --variant baseline --note "first"
 | `onward-stops` | `departures` also lists the later stops of each train |
 | `calendar-day` | `departures` takes the day by name and picks the timetable itself |
 | `repeat-notice` | a repeated identical tool call gets a notice, not the same result again |
+| `procedure` | the instructions also describe an order in which to search |
+| `combined` | all four changes at once |
 
 Each run is saved in `runs/` after every question. Ctrl-C stops after the current question, and `--resume runs/<file>.json` continues.
 

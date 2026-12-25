@@ -24,7 +24,7 @@ type Line = [label: string, value: (m: Metrics) => ReactNode];
 function Table({ title, lines }: { title: string; lines: Line[] }) {
   return (
     <Part title={title}>
-      <div className="scroll">
+      <div className="scroll" tabIndex={0} role="region" aria-label={title}>
         <table>
           {measured.length > 1 && (
             <thead><tr><td />{measured.map((r) => <th key={r.id} scope="col">{r.name}</th>)}</tr></thead>
@@ -51,7 +51,7 @@ export default function ResultsPage() {
   return (
     <>
       <h1>Results</h1>
-      <p className="lede">{config.model} on a laptop, {results.length} questions, each asked once. Every number comes from a saved run.</p>
+      <p className="lede">{config.model} on a laptop, {results.length} questions, each asked once per run. Every number comes from a saved run.</p>
       <Table title="Right answers" lines={[
         ["All questions", (m) => share(m.right)],
         ...QUESTION_TYPES.map((type): Line => [TYPES[type], (m) => share(m.byType[type])]),
@@ -66,7 +66,7 @@ export default function ResultsPage() {
         ["Median tool calls", (m) => number(m.toolCalls.median!)],
       ]} />
       {new Set(runs.map((r) => r.code)).size > 1 && (
-        <p className="remark">These runs used different versions of the code, so a difference between columns is not only the effect of the setting in its name.</p>
+        <p className="remark">These runs used different versions of the code, so differences between columns may not come from the settings alone.</p>
       )}
       {note && <p className="muted remark">Note on the latest run: {note}</p>}
     </>

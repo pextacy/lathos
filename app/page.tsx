@@ -4,6 +4,7 @@ import { RailMap } from "./components/rail-map.tsx";
 import { Replay } from "./components/replay.tsx";
 import { ScoreLines } from "./components/score-lines.tsx";
 import { observations } from "./findings.ts";
+import { WhichRun } from "./components/which-run.tsx";
 import { REASONS } from "./format.ts";
 import { inOrder, latestRun, questionPath } from "./runs.ts";
 import { traceRows } from "./trace.ts";
@@ -31,7 +32,7 @@ export default function Home() {
           <p className="actions">
             <Link className="button" href="/play/">Can you beat the agent?</Link>
             <Link href="/plan/">Plan your own trip</Link>
-            <Link href="/findings/">See why it goes wrong</Link>
+            <Link href="/findings/">See where it goes wrong</Link>
           </p>
         </div>
         <RailMap label="Map of the railway: the Coast, Valley and Hill lines meet at Crossgate, and Valley and Hill also at Fernhill" />
@@ -39,6 +40,7 @@ export default function Home() {
       <section className="block">
         <h2 className="big">It got {right} of {results.length} right</h2>
         <p className="lede">Every stop is one question. A filled stop is a right answer. Pick any of them.</p>
+        <WhichRun />
         <ScoreLines run={latestRun} />
       </section>
       <section className="block">

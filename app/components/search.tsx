@@ -56,7 +56,7 @@ export function Search({ targets }: { targets: Target[] }) {
               <li key={t.path}><button type="button" className={i === at ? "on" : undefined} onClick={() => go(t)}>{t.name}<small>{t.hint}</small></button></li>
             ))}
           </ul>
-          {found.length === 0 && <p className="muted">Nothing matches.</p>}
+          <p role="status" className="muted">{found[at] ? `${found[at].name}, ${at + 1} of ${found.length}` : "Nothing matches."}</p>
         </form>
       </dialog>
     </>

@@ -42,8 +42,8 @@ export default function HowItWorksPage() {
         </dl>
       </Part>
       <Part title="The agent">
-        <p>{config.model}, an open-weight model, runs on a laptop. It has three tools and at most {config.maxSteps} turns. Then it
-          must answer yes or no and name the trains.</p>
+        <p>{config.model}, an open-weight model, runs on a laptop. It has three tools and at most {config.maxSteps} turns
+          to look things up. If it stops in time, it answers yes or no and names the trains. If not, there is no answer.</p>
         <dl>
           <div><dt><code>departures</code></dt><dd>The next trains from a station</dd></div>
           <div><dt><code>stops</code></dt><dd>Where one train stops, and when</dd></div>

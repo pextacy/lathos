@@ -26,8 +26,9 @@ export function Compare({ sides, questions }: { sides: Side[]; questions: Asked[
   return (
     <>
       <div className="fields">{pick("Before", before, setBefore)}{pick("After", after, setAfter)}</div>
+      {a.variant === b.variant && a.id !== b.id && <p className="notice">Both runs used the same settings, so any difference here is not the effect of a setting.</p>}
       {a.code !== b.code && (
-        <p className="notice"><strong>Read this with care.</strong> The two runs used different versions of the code ({a.code} and {b.code}), so the setting that changed is not the only difference between them.</p>
+        <p className="notice"><strong>Read this with care.</strong> The runs used different versions of the code ({a.code} and {b.code}), so differences may not come from the settings alone.</p>
       )}
       <p className="tally"><span>{a.name} <b>{score(a)}</b></span><span>{b.name} <b>{score(b)}</b></span></p>
       <p className="lede">Right answers of {both.length}. All questions together took {minutes(total(a, "ms"))} and {number(total(a, "tokens"))} tokens before, {minutes(total(b, "ms"))} and {number(total(b, "tokens"))} after.</p>

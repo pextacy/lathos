@@ -22,11 +22,11 @@ export const usedWrongTable = (r: PageResult): boolean =>
     return table !== "" && table !== r.question.serviceDay;
   });
 
-/** A wrong answer to a trip with a change, without ever asking what leaves the station where the change is. */
+/** A wrong answer to a trip with a change, without ever asking what leaves any station between the two ends. */
 export function skippedTheChange(r: PageResult): boolean {
-  const changes = r.truth.legs.slice(1).map((leg) => leg.from);
-  if (r.grade.right || changes.length === 0) return false;
-  return !departureCalls(r).some((s) => changes.includes(String(s.arguments.station)));
+  if (r.grade.right || r.truth.legs.length < 2) return false;
+  const { from, to } = r.question;
+  return departureCalls(r).every((s) => [from, to].includes(String(s.arguments.station)));
 }
 
 const TABLES = { weekday: "Monday to Saturday", sunday: "Sunday" };
@@ -41,7 +41,7 @@ export function observations(r: PageResult): string[] {
     found.push(`It looked in the ${TABLES[other]} timetable. This trip runs on the ${TABLES[serviceDay]} one.`);
     if (r.grade.right) found.push("The answer was still right, so only the steps show the mistake.");
   }
-  if (skippedTheChange(r)) found.push(`It never asked which trains leave ${r.truth.legs[1]!.from}, where the change is.`);
+  if (skippedTheChange(r)) found.push("This trip needs a change, and it never asked which trains leave any station on the way.");
   if (repeats) found.push(`It made ${count(repeats, "call")} it had already made.`);
   if (ranOutOfSteps(r)) found.push("It was still looking things up when it reached the step limit.");
   return found;

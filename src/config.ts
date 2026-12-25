@@ -30,10 +30,26 @@ const baseline: AgentConfig = {
   repeatNotice: false,
 };
 
+/** A way to search, and nothing about the railway itself: no station, train or time is given away. */
+const procedure = `
+
+Work in this order:
+1. Call departures for the station where they are, at the current time.
+2. Call stops for a train from that list. If it reaches home, note the arrival time.
+3. If no train goes all the way, pick a station on its route where other lines leave. Add the change time to your arrival there, and call departures for that station from that later time.
+4. Call stops for those trains until one reaches home. Name the trains in the order they are taken.
+5. Answer no only after you have checked the later trains and the places to change. Never make the same call twice, and answer as soon as you have a journey that works.`;
+
 // Each variant is the baseline plus one change, so a change that hurts cannot hide in the next one.
+// "combined" is the exception: every change at once, to see whether they add up.
 export const VARIANTS: Record<string, AgentConfig> = {
   baseline,
   "onward-stops": { ...baseline, variant: "onward-stops", onwardStops: true },
   "calendar-day": { ...baseline, variant: "calendar-day", calendarDay: true },
   "repeat-notice": { ...baseline, variant: "repeat-notice", repeatNotice: true },
+  procedure: { ...baseline, variant: "procedure", systemPrompt: baselinePrompt + procedure },
+  combined: {
+    ...baseline, variant: "combined", systemPrompt: baselinePrompt + procedure,
+    onwardStops: true, calendarDay: true, repeatNotice: true,
+  },
 };

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { repeatedCallsOf } from "../../src/metrics.ts";
 import type { PageResult } from "../../src/types.ts";
+import { WhichRun } from "../components/which-run.tsx";
 import { Stops } from "../components/stops.tsx";
 import { ranOutOfSteps, repeatedItself, skippedTheChange, usedWrongTable } from "../findings.ts";
 import { count } from "../format.ts";
@@ -47,14 +48,15 @@ export default function FindingsPage() {
   const model = timeOf("chat"), tools = timeOf("tool");
   return (
     <>
-      <h1>Why it goes wrong</h1>
+      <h1>Where it goes wrong</h1>
       <p className="lede">
-        The answer only says right or wrong. The steps before it say why. One question can appear under more than one finding.
+        The answer only says right or wrong. The steps before it show where it went off. One question can appear under more than one finding.
       </p>
+      <WhichRun />
       <Finding title="It forgets the second train" found={skipped} example={skipped.find((r) => r.grade.reason === "does_not_connect")}>
         <p>
-          These trips need a change. The agent never asked which trains leave the station where the change is. It worked
-          without the list it needed for the second train.
+          These trips need a change. The agent never asked which trains leave any station on the way. It worked without
+          the list it needed for the second train.
         </p>
       </Finding>
       <Finding title="It never stops looking" found={results.filter(ranOutOfSteps)}>
@@ -65,8 +67,10 @@ export default function FindingsPage() {
       </Finding>
       <Finding title="It asks the same thing again" found={repeated}>
         <p>
-          In these questions the agent repeated a lookup word for word, {count(repeats, "time")} in total. The timetable
-          does not change during a question, so the second reply is the same as the first and a turn is gone.
+          In these questions the agent repeated a lookup word for word, {count(repeats, "time")} in total.{" "}
+          {latestRun.config.repeatNotice
+            ? "The tool replied that the call had already been made, and a turn was gone."
+            : "The timetable does not change during a question, so the second reply is the same as the first and a turn is gone."}
         </p>
       </Finding>
       <Finding title="It opens the wrong timetable" found={wrongTable} example={wrongTable.find((r) => r.grade.reason === "wrong_day")}>

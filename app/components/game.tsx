@@ -61,7 +61,7 @@ function Score({ rounds, guesses, mode, again }: { rounds: Round[]; guesses: boo
       <p className="actions">
         <button className="button" type="button" onClick={again}>Play again</button>
         <Copy text={share} label="Copy your result" />
-        <Link href="/findings/">See why it goes wrong</Link>
+        <Link href="/findings/">See where it goes wrong</Link>
       </p>
       <ul className="list">
         {rounds.map((r, i) => (
@@ -96,9 +96,9 @@ export function Game({ all, quick }: { all: Round[]; quick: number[] }) {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (!round || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]") || (e.target as HTMLElement).closest?.("a, button, input")) return;
+      if (!round || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]") || (e.target as HTMLElement).closest?.("input")) return;
       if (!answered && (e.key === "y" || e.key === "n")) setGuesses([...guesses, e.key === "y"]);
-      if (answered && e.key === "Enter") setIndex(index + 1);
+      if (answered && e.key === "Enter" && !(e.target as HTMLElement).closest?.("a, button")) setIndex(index + 1);
     }
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -116,17 +116,21 @@ export function Game({ all, quick }: { all: Round[]; quick: number[] }) {
         <div>
           <p className="muted">Question {index + 1} of {rounds.length}{streak > 1 && `. ${streak} right in a row`}</p>
           <h1 className="question">{round.text}</h1>
+          <div role="status">
+            {answered && (
+              <>
+                <p className="says">{guess === round.possible ? "You are right" : "You are wrong"}</p>
+                <p>{round.outcome}</p>
+                <p>The agent said: {word(round.agent)}. That is <Mark right={round.agent === round.possible} />.</p>
+              </>
+            )}
+          </div>
           {answered ? (
-            <div role="status">
-              <p className="says">{guess === round.possible ? "You are right" : "You are wrong"}</p>
-              <p>{round.outcome}</p>
-              <p>The agent said: {word(round.agent)}. That is <Mark right={round.agent === round.possible} />.</p>
-              <p className="actions">
-                <button className="button" type="button" onClick={() => setIndex(index + 1)}>
-                  {index + 1 < rounds.length ? "Next question" : "See the score"}
-                </button>
-              </p>
-            </div>
+            <p className="actions">
+              <button className="button" type="button" autoFocus onClick={() => setIndex(index + 1)}>
+                {index + 1 < rounds.length ? "Next question" : "See the score"}
+              </button>
+            </p>
           ) : (
             <p className="actions">
               <button className="button" type="button" onClick={() => setGuesses([...guesses, true])}>Yes, there is a way</button>

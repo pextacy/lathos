@@ -9,7 +9,7 @@
   --night: #0c1830;
   --lamp: #ffc83d;
   --paper: #fff;
-  --dot: #aab6c5;
+  --dot: #7c8a9d;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -204,7 +204,10 @@ footer.site a { margin-left: 20px; text-decoration: underline; }
 .search ul { margin-top: 8px; }
 .search li button { width: 100%; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .search li button:hover, .search .on { background: var(--soft); }
+.search .on { outline: 2px solid var(--blue); }
 .search p { padding: 12px; }
+.which { margin-top: 12px; }
+.scroll tbody th { min-width: 180px; position: sticky; left: 0; background: var(--paper); }
 input, select { padding: 10px 12px; border: 1px solid var(--dot); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; }
 .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-top: 36px; }
 .fields label { display: grid; gap: 4px; font-size: 15px; color: var(--muted); }

@@ -1,7 +1,7 @@
 /** Everything the site works out from saved steps, on the server. Nothing here is typed in by hand. */
 import { callKey } from "../src/tools.ts";
 import { toService } from "../src/time.ts";
-import type { ChatStep, PageResult, PageRun, Step } from "../src/types.ts";
+import type { ChatStep, PageResult, PageRun, Step, Stop } from "../src/types.ts";
 import { tableOf } from "./findings.ts";
 import { timetable } from "./runs.ts";
 
@@ -55,7 +55,16 @@ export function checkClaim(r: PageResult): ClaimedTrain[] {
     }
     const rest = train.stops.slice(on + 1);
     const next = trains[i + 1];
-    const off = next ? rest.find((s) => next.stops.some((x) => x.station === s.station && x.depart)) : rest.find((s) => s.station === q.to);
+    const after = trains[i + 2];
+    // The best place to change: the next train goes the right way from there, and can be caught.
+    const fit = (s: Stop): number => {
+      const j = next!.stops.findIndex((x) => x.station === s.station && x.depart);
+      if (j < 0) return 0;
+      const leads = next!.stops.slice(j + 1).some((x) => after ? after.stops.some((y) => y.station === x.station && y.depart) : x.station === q.to);
+      const caught = toService(next!.stops[j]!.depart!) >= toService(s.arrive!) + need[s.station]!;
+      return 1 + (leads ? 2 : 0) + (caught ? 1 : 0);
+    };
+    const off = next ? rest.filter((s) => fit(s) > 0).sort((a, b) => fit(b) - fit(a))[0] : rest.find((s) => s.station === q.to);
     if (!off) { lost = true; return { id, ok: false, text: `Leaves ${place} at ${depart}, but never reaches ${next ? `a stop of ${next.id}` : q.to}.` }; }
     const text = `${place} ${depart} to ${off.station} ${off.arrive}.`;
     place = off.station;
@@ -130,6 +139,8 @@ export function spansOf(run: PageRun, r: PageResult): Span[] {
     }
     const input = `${messages} messages so far`;
     messages++;
+    // After the last lookup, the loop adds a message that asks for the final answer.
+    if (!s.toolCalls.length) messages++;
     return {
       name: `chat ${config.model}`, op: "gen_ai.chat", depth: 1, start: s.startedMs, ms: s.durationMs, error: null,
       attributes: [["gen_ai.request.model", config.model], ["gen_ai.request.temperature", String(config.temperature)], ["gen_ai.response.finish_reasons", s.finishReason], ...usage(s.inputTokens, s.outputTokens), ...own],
