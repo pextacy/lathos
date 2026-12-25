@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { PageResult, QuestionType } from "../../src/types.ts";
 import { Game } from "../components/game.tsx";
 import type { Round } from "../components/game.tsx";
-import { latestRun, questionPath } from "../runs.ts";
+import { mainRun, questionPath } from "../runs.ts";
 import { tripView } from "../trace.ts";
 
 export const metadata: Metadata = { title: "Play" };
@@ -22,12 +22,12 @@ function toRound(result: PageResult): Round {
       ? `There is a way: leave ${q.from} at ${first.depart}, arrive at ${truth.arrival}.`
       : `Nothing gets you from ${q.from} to ${q.to} any more.`,
     view: tripView(result),
-    path: questionPath(latestRun, result),
+    path: questionPath(mainRun, result),
   };
 }
 
 export default function PlayPage() {
-  const { results } = latestRun;
+  const { results } = mainRun;
   const quick = PICKS.flatMap(([type, place]) => {
     const pick = results.filter((r) => r.question.type === type)[place];
     return pick ? [results.indexOf(pick)] : [];

@@ -6,11 +6,11 @@ import type { Grade } from "../../src/types.ts";
 import { chatsOf, transitions, wasted } from "../analysis.ts";
 import { Part } from "../components/part.tsx";
 import { REASONS, TYPES, count, number, seconds } from "../format.ts";
-import { inOrder, latestRun, questionPath, runName, runPath } from "../runs.ts";
+import { inOrder, mainRun, questionPath, runName, runPath } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Patterns in the steps" };
 
-const results = inOrder(latestRun);
+const results = inOrder(mainRun);
 const NAMES: Record<string, string> = { start: "Start", departures: "departures", stops: "stops", change_time: "change_time", answer: "Answer", limit: "No answer" };
 const shade = (n: number, most: number) => ({ "--heat": `${n ? 10 + (40 * n) / most : 0}%` }) as React.CSSProperties;
 
@@ -34,7 +34,7 @@ function Scatter() {
         </g>
       ))}
       {points.map(({ r, x, y }) => (
-        <a key={r.question.id} href={questionPath(latestRun, r)}>
+        <a key={r.question.id} href={questionPath(mainRun, r)}>
           <title>{`${r.question.from} to ${r.question.to}, ${r.question.time}: ${r.grade.right ? "right" : "wrong"}, ${y.toFixed(1)} s, ${number(x)} tokens`}</title>
           <circle className="hit" cx={px(x)} cy={py(y)} r="14" />
           <circle className={r.grade.right ? "good" : "bad"} cx={px(x)} cy={py(y)} r="6" />
@@ -45,8 +45,8 @@ function Scatter() {
 }
 
 export default function InsightsPage() {
-  const waste = wasted(latestRun);
-  const moves = transitions(latestRun);
+  const waste = wasted(mainRun);
+  const moves = transitions(mainRun);
   const mostMoves = Math.max(...moves.counts.flat());
   const reasons = (Object.keys(REASONS) as Exclude<Grade["reason"], "ok">[]).filter((x) => results.some((r) => r.grade.reason === x));
   const cells = reasons.map((reason) => QUESTION_TYPES.map((type) => results.filter((r) => r.grade.reason === reason && r.question.type === type).length));
@@ -60,14 +60,14 @@ export default function InsightsPage() {
   return (
     <>
       <h1>Patterns in the steps</h1>
-      <p className="lede">All {results.length} questions of the {runName(latestRun)} run at once. Pick a mark or a number to open what is behind it.</p>
+      <p className="lede">All {results.length} questions of the {runName(mainRun)} run at once. Pick a mark or a number to open what is behind it.</p>
       <Part title="Which mistake, on which trip">
         <div className="scroll"><table className="heat">
           <thead><tr><td />{QUESTION_TYPES.map((t) => <th key={t} scope="col">{TYPES[t]}</th>)}</tr></thead>
           <tbody>{reasons.map((reason, i) => (
             <tr key={reason}><th scope="row">{REASONS[reason]}</th>{QUESTION_TYPES.map((type, j) => {
               const n = cells[i]![j]!;
-              return <td key={type} style={shade(n, mostCells)}>{n > 0 ? <Link href={`${runPath(latestRun)}?${new URLSearchParams({ type: TYPES[type], reason: REASONS[reason] })}`}>{n}</Link> : ""}</td>;
+              return <td key={type} style={shade(n, mostCells)}>{n > 0 ? <Link href={`${runPath(mainRun)}?${new URLSearchParams({ type: TYPES[type], reason: REASONS[reason] })}`}>{n}</Link> : ""}</td>;
             })}</tr>
           ))}</tbody>
         </table></div>
@@ -88,7 +88,7 @@ export default function InsightsPage() {
             </li>
           ))}
         </ol>
-        <p className="muted">The final answer is a turn of its own. After {latestRun.config.maxSteps} turns of looking things up, the agent is stopped.</p>
+        <p className="muted">The final answer is a turn of its own. After {mainRun.config.maxSteps} turns of looking things up, the agent is stopped.</p>
       </Part>
       <Part title="What it does next">
         <div className="scroll"><table className="heat">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Copy } from "../components/copy.tsx";
 import { Part } from "../components/part.tsx";
-import { inOrder, latestRun, questionPath, runs } from "../runs.ts";
+import { inOrder, mainRun, questionPath, runs } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Sentry" };
 
@@ -29,7 +29,7 @@ const ATTRIBUTES: [name: string, on: string, says: string][] = [
 ];
 
 export default function SentryPage() {
-  const example = inOrder(latestRun).find((r) => !r.grade.right && r.answer)!;
+  const example = inOrder(mainRun).find((r) => !r.grade.right && r.answer)!;
   const traced = runs.filter((r) => r.sentry).length;
   return (
     <>
@@ -37,12 +37,12 @@ export default function SentryPage() {
       <p className="lede">Nothing crashes when the agent sends you to a train that has left. In an error list, that looks healthy. So the grade travels with the trace.</p>
       <Part title="One question, one trace">
         <pre>{`invoke_agent Lathos          lathos.right = false
-  chat ${latestRun.config.model}
+  chat ${mainRun.config.model}
   execute_tool departures
-  chat ${latestRun.config.model}
+  chat ${mainRun.config.model}
   execute_tool stops
   ...`}</pre>
-        <p><Link href={questionPath(latestRun, example)}>Open a real one, span by span</Link></p>
+        <p><Link href={questionPath(mainRun, example)}>Open a real one, span by span</Link></p>
       </Part>
       <Part title="Searches that find the mistakes">
         <ul className="searches">

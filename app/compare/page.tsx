@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { tokensOf } from "../../src/metrics.ts";
 import { Compare } from "../components/compare.tsx";
 import { REASONS } from "../format.ts";
-import { inOrder, latestRun, questionPath, runName, runs } from "../runs.ts";
+import { bestRun, inOrder, mainRun, questionPath, runName, runs } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Compare" };
 
@@ -17,12 +17,12 @@ export default function ComparePage() {
       }];
     })),
   }));
-  const questions = inOrder(latestRun).map(({ question: q }) => ({ id: q.id, trip: `${q.from} to ${q.to}, ${q.time}` }));
+  const questions = inOrder(mainRun).map(({ question: q }) => ({ id: q.id, trip: `${q.from} to ${q.to}, ${q.time}` }));
   return (
     <>
       <h1>Did the change help?</h1>
       <p className="lede">A better score can hide answers that got worse. Here is every question, before and after.</p>
-      <Compare sides={sides} questions={questions} />
+      <Compare sides={sides} questions={questions} first={runs.indexOf(mainRun)} second={runs.indexOf(bestRun)} />
     </>
   );
 }

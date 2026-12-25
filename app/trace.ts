@@ -45,13 +45,14 @@ function describe(text: string): string[] {
   if (r.error ?? r.notice) return [(r.error ?? r.notice)!];
   if (r.departures?.length) return r.departures.map((d) => `${d.departs}  ${d.train} to ${d.destination}`);
   if (r.stops) return r.stops.map((s) => `${s.depart ?? s.arrive}  ${s.station}`);
+  if (r.message && !r.departures) return [r.message];
   if (r.minutes !== undefined) return [`${r.minutes} minutes to change`];
   if (r.canGetHome === true) return [`Yes: ${r.trains?.join(", then ") || "no trains named"}`, ...(r.arrival ? [`Home at ${r.arrival}`] : [])];
   if (r.canGetHome === false) return ["No, not tonight"];
   return [r.message ?? text];
 }
 
-const TITLES: Record<string, string> = { departures: "Trains from", stops: "Stops of", change_time: "Time to change at" };
+const TITLES: Record<string, string> = { departures: "Trains from", stops: "Stops of", change_time: "Time to change at", self_check: "Self-check" };
 
 /** Tool calls, and what the model wrote. The model's thinking time is counted with the call it led to. */
 export function traceRows(result: PageResult): TraceRow[] {

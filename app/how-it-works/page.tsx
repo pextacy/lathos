@@ -3,7 +3,7 @@ import { QUESTION_TYPES } from "../../src/types.ts";
 import type { QuestionType } from "../../src/types.ts";
 import { Part } from "../components/part.tsx";
 import { TYPES } from "../format.ts";
-import { latestRun, timetable } from "../runs.ts";
+import { mainRun, timetable } from "../runs.ts";
 
 export const metadata: Metadata = { title: "How it works" };
 
@@ -15,7 +15,7 @@ const TESTS: Record<QuestionType, string> = {
   no: "The last train has gone, and the agent has to say so.",
 };
 
-const { config, results } = latestRun;
+const { config, results } = mainRun;
 const trainsOn = (day: string) => timetable.trains.filter((t) => t.day === day).length;
 
 export default function HowItWorksPage() {

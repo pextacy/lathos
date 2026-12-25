@@ -9,7 +9,12 @@ const read = (name: string): unknown => JSON.parse(readFileSync(join(process.cwd
 
 export const runs: PageRun[] = (read("page.json") as PageData).runs;
 
-export const latestRun = runs.at(-1)!;
+/** The unchanged agent, which the pages about mistakes are about. */
+export const mainRun = runs.findLast((r) => r.config.variant === "baseline") ?? runs.at(-1)!;
+
+export const rightIn = (run: PageRun) => run.results.filter((r) => r.grade.right).length;
+/** The most right answers. Chosen after the fact, so pages must say that it is the best of several. */
+export const bestRun = runs.reduce((best, r) => (rightIn(r) > rightIn(best) ? r : best));
 
 export const timetable = parseTimetable(read("timetable.json"));
 

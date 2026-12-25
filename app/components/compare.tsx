@@ -13,9 +13,9 @@ const GROUPS = [
 ] as const;
 
 /** Two runs side by side, question by question. Losses are shown as plainly as gains. */
-export function Compare({ sides, questions }: { sides: Side[]; questions: Asked[] }) {
-  const [before, setBefore] = useState(0);
-  const [after, setAfter] = useState(sides.length - 1);
+export function Compare({ sides, questions, first, second }: { sides: Side[]; questions: Asked[]; first: number; second: number }) {
+  const [before, setBefore] = useState(first);
+  const [after, setAfter] = useState(second);
   const a = sides[before]!, b = sides[after]!;
   const both = questions.filter((q) => a.cells[q.id] && b.cells[q.id]);
   const score = (s: Side) => both.filter((q) => s.cells[q.id]!.right).length;

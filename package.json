@@ -10,6 +10,7 @@
   "scripts": {
     "ask": "node src/ask.ts",
     "run:all": "node src/run.ts",
+    "verify": "node src/verify.ts",
     "report": "node src/report.ts",
     "web:data": "node src/build-web.ts",
     "web:trips": "node src/build-trips.ts",

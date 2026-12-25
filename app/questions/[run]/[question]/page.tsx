@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { tokensOf, toolCallsOf } from "../../../../src/metrics.ts";
 import { checkClaim, firstTrouble, spansOf } from "../../../analysis.ts";
+import type { PageResult } from "../../../../src/types.ts";
 import { Answers, Verdict } from "../../../components/answers.tsx";
 import { Part } from "../../../components/part.tsx";
 import { RailMap } from "../../../components/rail-map.tsx";
 import { Replay } from "../../../components/replay.tsx";
 import { Spans } from "../../../components/spans.tsx";
 import { observations } from "../../../findings.ts";
+import { parting } from "../../../parting.ts";
 import { REASONS, count, number, seconds } from "../../../format.ts";
 import { findRun, inOrder, questionPath, runName, runPath, runs } from "../../../runs.ts";
 import { traceRows, tripView } from "../../../trace.ts";
@@ -29,6 +31,13 @@ async function load(params: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { question: q } = (await load(params)).result;
   return { title: `${q.from} to ${q.to}, ${q.time}` };
+}
+
+/** The first step at which two runs differ: everything after it can only follow from there. */
+function partingText(here: PageResult, there: PageResult): string {
+  const p = parting(here, there);
+  if (!p) return "Same calls and replies as here.";
+  return p.sameCall ? `Call ${p.call} is the same, but the tool replies differently.` : `They part at call ${p.call}: here ${p.here}, there ${p.there}.`;
 }
 
 export default async function QuestionPage({ params }: Props) {
@@ -90,7 +99,7 @@ export default async function QuestionPage({ params }: Props) {
             {others.map((o) => (
               <li key={o.run.runId}>
                 <Link href={questionPath(o.run, o.result)}>{runName(o.run)}</Link>: <Verdict right={o.result.grade.right} />{" "}
-                <span className="muted">{o.result.grade.reason !== "ok" && `${REASONS[o.result.grade.reason]}. `}{count(toolCallsOf(o.result), "tool call")}, {seconds(o.result.durationMs)}.</span>
+                <span className="muted">{o.result.grade.reason !== "ok" && `${REASONS[o.result.grade.reason]}. `}{count(toolCallsOf(o.result), "tool call")}, {seconds(o.result.durationMs)}. {partingText(result, o.result)}</span>
               </li>
             ))}
           </ul>

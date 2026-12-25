@@ -6,17 +6,17 @@ import { ScoreLines } from "./components/score-lines.tsx";
 import { observations } from "./findings.ts";
 import { WhichRun } from "./components/which-run.tsx";
 import { REASONS } from "./format.ts";
-import { inOrder, latestRun, questionPath } from "./runs.ts";
+import { bestRun, inOrder, mainRun, questionPath, rightIn, runName } from "./runs.ts";
 import { traceRows } from "./trace.ts";
 
 /** A confident mistake if there is one: the agent said yes, and its trains do not work. */
 function example() {
-  const results = inOrder(latestRun);
+  const results = inOrder(mainRun);
   return results.find((r) => !r.grade.right && r.answer?.canGetHome && r.truth.canGetHome) ?? results[0]!;
 }
 
 export default function Home() {
-  const { results } = latestRun;
+  const { results } = mainRun;
   const right = results.filter((r) => r.grade.right).length;
   const shown = example();
   const { reason } = shown.grade;
@@ -31,8 +31,8 @@ export default function Home() {
           </p>
           <p className="actions">
             <Link className="button" href="/play/">Can you beat the agent?</Link>
+            <Link href="/story/">One mistake in 60 seconds</Link>
             <Link href="/plan/">Plan your own trip</Link>
-            <Link href="/findings/">See where it goes wrong</Link>
           </p>
         </div>
         <RailMap label="Map of the railway: the Coast, Valley and Hill lines meet at Crossgate, and Valley and Hill also at Fernhill" />
@@ -41,7 +41,10 @@ export default function Home() {
         <h2 className="big">It got {right} of {results.length} right</h2>
         <p className="lede">Every stop is one question. A filled stop is a right answer. Pick any of them.</p>
         <WhichRun />
-        <ScoreLines run={latestRun} />
+        {bestRun !== mainRun && (
+          <p className="muted">With the best of the changes tried, {runName(bestRun)}, it got {rightIn(bestRun)}. <Link href="/compare/">Compare them question by question</Link></p>
+        )}
+        <ScoreLines run={mainRun} />
       </section>
       <section className="block">
         <h2 className="big">Watch it {reason === "ok" ? "find the way" : "go wrong"}</h2>
@@ -50,7 +53,7 @@ export default function Home() {
         <p>
           {reason !== "ok" && <><strong className="wrong">Wrong.</strong> {REASONS[reason]}. </>}
           {observations(shown).join(" ")}{" "}
-          <Link href={questionPath(latestRun, shown)}>Open this question</Link>
+          <Link href={questionPath(mainRun, shown)}>Open this question</Link>
         </p>
       </section>
       <section className="block prose">

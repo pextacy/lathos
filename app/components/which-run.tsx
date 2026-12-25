@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { latestRun, runName, runs } from "../runs.ts";
+import { mainRun, runName, runs } from "../runs.ts";
 
 /** Says which of the saved runs a page is about. */
 export const WhichRun = () => (
-  <p className="muted which">Run: {runName(latestRun)}{runs.length > 1 && <>, the latest of {runs.length}. <Link href="/results/">See all runs</Link></>}</p>
+  <p className="muted which">Run: {runName(mainRun)}{runs.length > 1 && <>, the agent before any change. <Link href="/results/">See all {runs.length} runs</Link></>}</p>
 );

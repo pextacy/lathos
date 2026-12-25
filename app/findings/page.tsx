@@ -7,11 +7,11 @@ import { WhichRun } from "../components/which-run.tsx";
 import { Stops } from "../components/stops.tsx";
 import { ranOutOfSteps, repeatedItself, skippedTheChange, usedWrongTable } from "../findings.ts";
 import { count } from "../format.ts";
-import { inOrder, latestRun, questionPath } from "../runs.ts";
+import { inOrder, mainRun, questionPath } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Findings" };
 
-const results = inOrder(latestRun);
+const results = inOrder(mainRun);
 
 interface Props { title: string; found: PageResult[]; example?: PageResult; children: ReactNode }
 
@@ -25,11 +25,11 @@ function Finding({ title, found, example, children }: Props) {
         {children}
         {example && (
           <p className="example">
-            <Link href={questionPath(latestRun, example)}>{example.question.from} to {example.question.to}, {example.question.time}</Link>:{" "}
+            <Link href={questionPath(mainRun, example)}>{example.question.from} to {example.question.to}, {example.question.time}</Link>:{" "}
             {example.grade.detail}
           </p>
         )}
-        <Stops run={latestRun} results={found} />
+        <Stops run={mainRun} results={found} />
       </div>
     </section>
   );
@@ -61,14 +61,14 @@ export default function FindingsPage() {
       </Finding>
       <Finding title="It never stops looking" found={results.filter(ranOutOfSteps)}>
         <p>
-          The agent may take {latestRun.config.maxSteps} turns. Here it was still looking up trains when they ran out, and
+          The agent may take {mainRun.config.maxSteps} turns. Here it was still looking up trains when they ran out, and
           the person got no answer at all.
         </p>
       </Finding>
       <Finding title="It asks the same thing again" found={repeated}>
         <p>
           In these questions the agent repeated a lookup word for word, {count(repeats, "time")} in total.{" "}
-          {latestRun.config.repeatNotice
+          {mainRun.config.repeatNotice
             ? "The tool replied that the call had already been made, and a turn was gone."
             : "The timetable does not change during a question, so the second reply is the same as the first and a turn is gone."}
         </p>

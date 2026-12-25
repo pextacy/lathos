@@ -6,7 +6,7 @@ import { QUESTION_TYPES } from "../../src/types.ts";
 import type { Grade } from "../../src/types.ts";
 import { Part } from "../components/part.tsx";
 import { REASONS, TYPES, number, seconds } from "../format.ts";
-import { latestRun, runName, runs } from "../runs.ts";
+import { mainRun, runName, runs } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Results" };
 
@@ -47,7 +47,7 @@ const reasons = (Object.keys(REASONS) as Exclude<Grade["reason"], "ok">[])
   .filter((reason) => measured.some((r) => r.m.byReason[reason]));
 
 export default function ResultsPage() {
-  const { config, note, results } = latestRun;
+  const { config, note, results } = mainRun;
   return (
     <>
       <h1>Results</h1>
@@ -68,7 +68,7 @@ export default function ResultsPage() {
       {new Set(runs.map((r) => r.code)).size > 1 && (
         <p className="remark">These runs used different versions of the code, so differences between columns may not come from the settings alone.</p>
       )}
-      {note && <p className="muted remark">Note on the latest run: {note}</p>}
+      {note && <p className="muted remark">Note on the baseline run: {note}</p>}
     </>
   );
 }

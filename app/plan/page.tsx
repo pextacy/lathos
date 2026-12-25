@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Planner } from "../components/planner.tsx";
-import { inOrder, latestRun, questionPath } from "../runs.ts";
+import { inOrder, mainRun, questionPath } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Plan a trip" };
 
 export default function PlanPage() {
-  const asked = inOrder(latestRun).map((r) => ({
+  const asked = inOrder(mainRun).map((r) => ({
     from: r.question.from, to: r.question.to, time: r.question.time, day: r.question.calendarDay,
-    path: questionPath(latestRun, r), right: r.grade.right,
+    path: questionPath(mainRun, r), right: r.grade.right,
   }));
   return (
     <>

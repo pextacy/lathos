@@ -13,7 +13,8 @@ An entry for the Sentry Agent Tracing Challenge on DEV. A small agent answers qu
 
 ```sh
 npm install
-npm run check                 # types, tests, and the 40 questions
+npm run check                 # types, tests, and both sets of 40 questions
+npm run verify                # recomputes every saved answer, grade and tool result; needs no model and no key
 export SENTRY_DSN="..."       # in the shell, never in a file
 ```
 

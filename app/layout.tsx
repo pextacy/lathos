@@ -7,7 +7,7 @@ import { Search } from "./components/search.tsx";
 import type { Target } from "./components/search.tsx";
 import { Theme } from "./components/theme.tsx";
 import { REASONS } from "./format.ts";
-import { inOrder, latestRun, questionPath } from "./runs.ts";
+import { inOrder, mainRun, questionPath } from "./runs.ts";
 import { PAGES, REPO, SITE } from "./site.ts";
 import "./globals.css";
 
@@ -25,9 +25,10 @@ export const metadata: Metadata = {
 
 const targets: Target[] = [
   ...PAGES.map(([path, name]) => ({ path, name, hint: "Page" })),
+  { path: "/results/", name: "Results", hint: "Page" },
   { path: "/insights/", name: "Patterns in the steps", hint: "Page" },
-  ...inOrder(latestRun).map((r) => ({
-    path: questionPath(latestRun, r),
+  ...inOrder(mainRun).map((r) => ({
+    path: questionPath(mainRun, r),
     name: `${r.question.from} to ${r.question.to}, ${r.question.time}`,
     hint: `${r.question.calendarDay}. ${r.grade.reason === "ok" ? "Right answer" : REASONS[r.grade.reason]}`,
   })),
@@ -49,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="content">{children}</main>
         <footer className="site">
           <p>A fictional railway, a real agent. Every number comes from a saved run.</p>
-          <p><Link href="/insights/">Patterns</Link> <a href={REPO}>Code</a></p>
+          <p><Link href="/results/">Results</Link> <Link href="/insights/">Patterns</Link> <a href={REPO}>Code</a></p>
         </footer>
       </body>
     </html>
