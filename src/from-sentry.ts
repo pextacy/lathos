@@ -33,11 +33,16 @@ async function rows(op: string, fields: string[]): Promise<Row[]> {
 }
 
 const RIGHT = "tags[lathos.right,boolean]";
-const [agents, chats, tools] = await Promise.all([
+const kept = new Set(saved.results.map((r) => r.traceId));
+const found = await Promise.all([
   rows("gen_ai.invoke_agent", [RIGHT, "gen_ai.output.messages", "gen_ai.usage.total_tokens", "error.type"]),
   rows("gen_ai.chat", ["gen_ai.usage.total_tokens"]),
   rows("gen_ai.execute_tool", ["gen_ai.tool.name", "gen_ai.tool.call.arguments", "gen_ai.tool.call.result", "error.type"]),
 ]);
+// A question asked again after a timeout has an older trace that the saved run no longer counts.
+const [agents, chats, tools] = found.map((list) => list.filter((row) => kept.has(String(row.trace)))) as [Row[], Row[], Row[]];
+const older = found[0].length - agents.length;
+if (older) console.log(`${older} older traces of questions that were asked again are left out.\n`);
 
 /** The final answer as the trace holds it, or null when the question ended without one. */
 function answerOf(agent: Row): Answer | null {
