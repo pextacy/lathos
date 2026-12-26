@@ -62,6 +62,11 @@ export default function SentryPage() {
   "lathos.reason": g.reason,
 });`}</pre>
       </Part>
+      <Part title="Read back from Sentry">
+        <p>One command takes a run out of Sentry again, looks for answers that contradict their own tool results, and compares every count with the saved file. If a span went missing, it says so.</p>
+        <pre>{`npm run from-sentry -- <org> runs/${mainRun.runId}.json`}</pre>
+        <p><Link href="/caught/">What the check finds</Link></p>
+      </Part>
       <Part title="On this site">
         <p>{traced === 0
           ? "The runs shown here were recorded with Sentry off. Their steps were saved to a file, and the span view is rebuilt from it."

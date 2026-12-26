@@ -15,6 +15,7 @@ An entry for the Sentry Agent Tracing Challenge on DEV. A small agent answers qu
 npm install
 npm run check                 # types, tests, and both sets of 40 questions
 npm run verify                # recomputes every saved answer, grade and tool result; needs no model and no key
+npm run from-sentry -- <org> runs/<run>.json   # the same check with only what Sentry stored; needs the Sentry CLI
 export SENTRY_DSN="..."       # in the shell, never in a file
 ```
 
