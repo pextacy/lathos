@@ -11,12 +11,12 @@ import { Spans } from "../../../components/spans.tsx";
 import { observations } from "../../../findings.ts";
 import { parting } from "../../../parting.ts";
 import { REASONS, count, number, seconds } from "../../../format.ts";
-import { findRun, inOrder, questionPath, runName, runPath, runs } from "../../../runs.ts";
+import { findRun, inOrder, questionPath, runName, runPath, allRuns } from "../../../runs.ts";
 import { traceRows, tripView } from "../../../trace.ts";
 
 export const dynamicParams = false;
 export const generateStaticParams = () =>
-  runs.flatMap((run) => run.results.map((r) => ({ run: run.runId, question: r.question.id })));
+  allRuns.flatMap((run) => run.results.map((r) => ({ run: run.runId, question: r.question.id })));
 
 interface Props { params: Promise<{ run: string; question: string }> }
 
@@ -46,7 +46,7 @@ export default async function QuestionPage({ params }: Props) {
   const { input, output } = tokensOf(result);
   const noticed = observations(result);
   const claim = grade.right ? [] : checkClaim(result);
-  const others = runs.flatMap((other) => {
+  const others = allRuns.flatMap((other) => {
     const same = other === run ? undefined : other.results.find((r) => r.question.id === question.id);
     return same ? [{ run: other, result: same }] : [];
   });

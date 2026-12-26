@@ -53,7 +53,9 @@ function loadRun(path: string, all: Question[], t: Timetable): { run: RunFile; q
   if (basename(path) !== `${run.runId}.json`) throw new Error(`${path} does not hold run ${run.runId}.`);
   if (run.code !== codeVersion()) throw new Error("Cannot resume: the agent, tools, solver or data changed since the run started.");
   if (run.finishedAt !== null) throw new Error(`Run ${run.runId} is already finished.`);
-  const questions = select(all, undefined, run.planned.join(","));
+  // In the order of the plan, which drop-timeouts.ts may have changed.
+  const questions = select(all, undefined, run.planned.join(","))
+    .sort((a, b) => run.planned.indexOf(a.id) - run.planned.indexOf(b.id));
   run.results.forEach((r, i) => {
     if (!isDeepStrictEqual(r.question, questions[i]) || !isDeepStrictEqual(r.truth, solve(t, r.question))) {
       throw new Error(`Cannot resume: ${r.question.id} or its true answer has changed since the run started.`);

@@ -42,7 +42,7 @@ export default function Home() {
         <p className="lede">Every stop is one question. A filled stop is a right answer. Pick any of them.</p>
         <WhichRun />
         {bestRun !== mainRun && (
-          <p className="muted">With the best of the changes tried, {runName(bestRun)}, it got {rightIn(bestRun)}. <Link href="/compare/">Compare them question by question</Link></p>
+          <p className="muted">With the best of the changes tried, {runName(bestRun)}, it got {rightIn(bestRun)}. <Link href="/compare/">Compare them</Link>, or see <Link href="/new/">how it did on questions it had never seen</Link>.</p>
         )}
         <ScoreLines run={mainRun} />
       </section>

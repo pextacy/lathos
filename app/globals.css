@@ -291,6 +291,7 @@ pre { margin: 12px 0; padding: 16px 20px; border-radius: 8px; background: var(--
 .bins li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bins i { width: 100%; max-width: 40px; border-radius: 4px; }
 
+video { width: 100%; height: auto; margin-top: 24px; border-radius: 12px; }
 .scene { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 96px; }
 .scene p, .scene pre { margin-top: 20px; }
 .scene p { max-width: 48ch; font-size: 19px; }

@@ -3,9 +3,17 @@ import Link from "next/link";
 import { contradiction } from "../../src/check.ts";
 import type { PageResult, PageRun } from "../../src/types.ts";
 import { Part } from "../components/part.tsx";
-import { inOrder, mainRun, questionPath, runName, runs } from "../runs.ts";
+import { inOrder, mainRun, questionPath, allRuns, runName } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Caught without the answer" };
+
+/** With the check built in, the agent also writes down where home is. Here it wrote another station, and still said yes. */
+const moved = allRuns.flatMap((run) => (run.config.selfCheck ? inOrder(run) : []).flatMap((r) => {
+  if (!r.answer?.canGetHome || r.grade.right) return [];
+  const last = r.steps.findLast((s) => s.kind === "chat");
+  const { home } = JSON.parse(last!.content) as { home?: string };
+  return home && home !== r.question.to ? [{ run, r, home }] : [];
+}));
 
 const problemOf = ({ question: q, answer, steps }: PageResult) =>
   answer ? contradiction(answer, steps, { from: q.from, home: q.to }) : null;
@@ -63,10 +71,20 @@ export default function CaughtPage() {
           </ul>
         </Part>
       )}
+      {moved.length > 0 && (
+        <Part title="Then the agent moved the house">
+          <p>With the check inside the agent, it has to say where home is. In these wrong answers it named another station, so a train that goes there looked fine. The lesson: a check must not take its facts from the thing it checks.</p>
+          <ul className="claims">
+            {moved.map(({ run, r, home }) => (
+              <li key={run.runId + r.question.id}><Link href={questionPath(run, r)} prefetch={false}>{r.question.from} to {r.question.to}, {r.question.time}</Link><span>It wrote that home is {home}.</span></li>
+            ))}
+          </ul>
+        </Part>
+      )}
       <Part title="In every run">
         <div className="scroll" tabIndex={0} role="region" aria-label="The check in every run"><table>
           <thead><tr><td />{["Said yes", "Wrong yes", "Caught", "False alarms"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-          <tbody>{runs.map(check).map((c) => (
+          <tbody>{allRuns.map(check).map((c) => (
             <tr key={c.run.runId}><th scope="row">{runName(c.run)}</th><td>{c.yes}</td><td>{c.wrong}</td><td>{c.caught}</td><td>{c.falseAlarms}</td></tr>
           ))}</tbody>
         </table></div>

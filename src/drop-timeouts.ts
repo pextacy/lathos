@@ -11,6 +11,8 @@ for (const file of process.argv.slice(2)) {
   const gone = run.results.filter((r) => r.error !== null && /aborted due to timeout/.test(r.error)).map((r) => r.question.id);
   if (gone.length === 0) { console.log(`${file}: no timeouts`); continue; }
   run.results = run.results.filter((r) => !gone.includes(r.question.id));
+  // --resume continues at the end of the plan, so these questions move there.
+  run.planned = [...run.planned.filter((id) => !gone.includes(id)), ...gone];
   run.finishedAt = null;
   run.note += ` [asked again after a timeout while the laptop slept: ${gone.join(", ")}]`;
   writeFileSync(file, JSON.stringify(run, null, 2) + "\n");

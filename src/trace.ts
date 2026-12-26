@@ -37,6 +37,12 @@ const SEND_TIMEOUT_MS = 20_000;
 const RETRY_AFTER_MS = [1_000, 5_000, 15_000];
 
 let enabled = false;
+/** Told about every tool call as it ends, with tracing on or off. ask.ts prints from it. */
+let onTool: ((call: ToolCall, result: ToolResult) => void) | null = null;
+export function watchTools(listener: typeof onTool): void {
+  onTool = listener;
+}
+
 let undelivered = 0;
 const sending = new Set<Promise<unknown>>();
 const current = new AsyncLocalStorage<{ attributes: Attributes; agentSpan: Sentry.Span }>();
@@ -186,6 +192,12 @@ export async function withChat<T extends ChatOutput>(info: ChatInfo, fn: () => T
 }
 
 export async function withTool<T extends ToolResult>(info: ToolInfo, fn: () => T | Promise<T>): Promise<T> {
+  const out = await tracedTool(info, fn);
+  onTool?.(info, out);
+  return out;
+}
+
+async function tracedTool<T extends ToolResult>(info: ToolInfo, fn: () => T | Promise<T>): Promise<T> {
   if (!enabled) return fn();
   return Sentry.startSpan({
     op: "gen_ai.execute_tool",

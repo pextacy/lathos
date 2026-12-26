@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Copy } from "../components/copy.tsx";
 import { Part } from "../components/part.tsx";
-import { inOrder, mainRun, questionPath, runs } from "../runs.ts";
+import { inOrder, mainRun, questionPath, allRuns } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Sentry" };
 
@@ -30,7 +30,7 @@ const ATTRIBUTES: [name: string, on: string, says: string][] = [
 
 export default function SentryPage() {
   const example = inOrder(mainRun).find((r) => !r.grade.right && r.answer)!;
-  const traced = runs.filter((r) => r.sentry).length;
+  const traced = allRuns.filter((r) => r.sentry).length;
   return (
     <>
       <h1>A wrong answer is not an error</h1>
@@ -70,7 +70,7 @@ export default function SentryPage() {
       <Part title="On this site">
         <p>{traced === 0
           ? "The runs shown here were recorded with Sentry off. Their steps were saved to a file, and the span view is rebuilt from it."
-          : `${traced} of the ${runs.length} runs shown here were recorded with Sentry on. The span view is rebuilt from the saved file of each run.`}</p>
+          : `${traced} of the ${allRuns.length} runs shown here were recorded with Sentry on. The span view is rebuilt from the saved file of each run.`}</p>
       </Part>
     </>
   );

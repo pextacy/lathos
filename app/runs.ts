@@ -7,7 +7,12 @@ import type { PageData, PageResult, PageRun } from "../src/types.ts";
 
 const read = (name: string): unknown => JSON.parse(readFileSync(join(process.cwd(), "data", name), "utf8"));
 
-export const runs: PageRun[] = (read("page.json") as PageData).runs;
+export const allRuns: PageRun[] = (read("page.json") as PageData).runs;
+const isNew = (run: PageRun) => run.results.some((r) => r.question.id.startsWith("n"));
+/** Runs on the main 40 questions. */
+export const runs = allRuns.filter((r) => !isNew(r));
+/** Runs on the 40 questions kept for the end. */
+export const newRuns = allRuns.filter(isNew);
 
 /** The unchanged agent, which the pages about mistakes are about. */
 export const mainRun = runs.findLast((r) => r.config.variant === "baseline") ?? runs.at(-1)!;
@@ -23,15 +28,16 @@ const lines = new Map(timetable.trains.map((t) => [t.id, t.line]));
 export const lineOf = (train: string): string | undefined => lines.get(train);
 
 export function findRun(runId: string): PageRun {
-  const run = runs.find((r) => r.runId === runId);
+  const run = allRuns.find((r) => r.runId === runId);
   if (!run) throw new Error(`No saved run ${runId}`);
   return run;
 }
 
 /** Unchanged repeats share a variant, so they are numbered, oldest first. */
 export function runName(run: PageRun): string {
-  const same = runs.filter((r) => r.config.variant === run.config.variant);
-  return same.length > 1 ? `${run.config.variant} ${same.indexOf(run) + 1}` : run.config.variant;
+  const same = allRuns.filter((r) => r.config.variant === run.config.variant && isNew(r) === isNew(run));
+  const name = same.length > 1 ? `${run.config.variant} ${same.indexOf(run) + 1}` : run.config.variant;
+  return isNew(run) ? `${name}, new questions` : name;
 }
 
 /** Earliest in the evening first; 00:20 comes after 23:50. */
