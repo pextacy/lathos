@@ -39,8 +39,9 @@ export function Answers({ result }: { result: PageResult }) {
     <div className="answers">
       <section>
         <h2>The agent said</h2>
-        <p className="says">{answer ? yesOrNo(answer.canGetHome) : "No answer"}</p>
-        {answer?.canGetHome && (
+        <p className="says">{answer?.unsure ? "I am not sure" : answer ? yesOrNo(answer.canGetHome) : "No answer"}</p>
+        {answer?.unsure && <p>It had a route, {answer.trains.join(", then ") || "without a train"}, but its own lookups did not support it.</p>}
+        {answer?.canGetHome && !answer.unsure && (
           <p>
             {answer.trains.length ? `Take ${answer.trains.join(", then ")}` : "No trains named"}
             {answer.arrival && `, home at ${answer.arrival}`}.

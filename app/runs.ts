@@ -8,11 +8,15 @@ import type { PageData, PageResult, PageRun } from "../src/types.ts";
 const read = (name: string): unknown => JSON.parse(readFileSync(join(process.cwd(), "data", name), "utf8"));
 
 export const allRuns: PageRun[] = (read("page.json") as PageData).runs;
-const isNew = (run: PageRun) => run.results.some((r) => r.question.id.startsWith("n"));
+/** The first letter of the question ids says which set a run is on. */
+const setOf = (run: PageRun) => run.results[0]?.question.id[0];
+const SET_NAMES: Record<string, string> = { n: ", new questions", r: ", third set" };
 /** Runs on the main 40 questions. */
-export const runs = allRuns.filter((r) => !isNew(r));
+export const runs = allRuns.filter((r) => setOf(r) === "q");
 /** Runs on the 40 questions kept for the end. */
-export const newRuns = allRuns.filter(isNew);
+export const newRuns = allRuns.filter((r) => setOf(r) === "n");
+/** Runs on the 40 questions drawn after the check was repaired. */
+export const thirdRuns = allRuns.filter((r) => setOf(r) === "r");
 
 /** The unchanged agent, which the pages about mistakes are about. */
 export const mainRun = runs.findLast((r) => r.config.variant === "baseline") ?? runs.at(-1)!;
@@ -35,9 +39,9 @@ export function findRun(runId: string): PageRun {
 
 /** Unchanged repeats share a variant, so they are numbered, oldest first. */
 export function runName(run: PageRun): string {
-  const same = allRuns.filter((r) => r.config.variant === run.config.variant && isNew(r) === isNew(run));
+  const same = allRuns.filter((r) => r.config.variant === run.config.variant && setOf(r) === setOf(run));
   const name = same.length > 1 ? `${run.config.variant} ${same.indexOf(run) + 1}` : run.config.variant;
-  return isNew(run) ? `${name}, new questions` : name;
+  return name + (SET_NAMES[setOf(run) ?? ""] ?? "");
 }
 
 /** Earliest in the evening first; 00:20 comes after 23:50. */

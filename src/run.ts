@@ -3,7 +3,8 @@ import { cpus, totalmem } from "node:os";
 import { basename, join } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { askAgent, ollamaUrl, warmModel } from "./agent.ts";
-import { loadQuestions } from "./check-questions.ts";
+import { QUESTION_SETS, loadQuestions } from "./check-questions.ts";
+import type { QuestionSet } from "./check-questions.ts";
 import { VARIANTS } from "./config.ts";
 import { parseRun } from "./contracts.ts";
 import { measure, repeatedCallsOf, tokensOf, toolCallsOf } from "./metrics.ts";
@@ -15,7 +16,7 @@ import type { Question, QuestionResult, RunFile, Timetable } from "./types.ts";
 const ROOT = join(import.meta.dirname, "..");
 const RUNS = join(ROOT, "runs");
 const USAGE =
-  'Usage: npm run run:all -- --variant baseline --note "..." [--set new] [--limit n] [--only q01,q02]\n' +
+  'Usage: npm run run:all -- --variant baseline --note "..." [--set new|third] [--limit n] [--only q01,q02]\n' +
   "       npm run run:all -- --resume runs/x.json";
 
 async function ollamaVersion(): Promise<string | null> {
@@ -71,7 +72,7 @@ async function answer(t: Timetable, run: RunFile, question: Question): Promise<Q
   const { value, traceId } = await withQuestion(
     { questionId: question.id, questionType: question.type, runId, conversationId, config, input: question.text },
     async (h) => {
-      const result = await askAgent(t, question.text, config);
+      const result = await askAgent(t, question.text, config, { from: question.from, home: question.to });
       const graded = grade(t, question, result.answer);
       h.finish(result, graded);
       return { result, graded };
@@ -113,9 +114,10 @@ async function main(): Promise<void> {
   if (values.help) return console.log(USAGE);
 
   const t = loadTimetable();
-  if (values.set !== undefined && values.set !== "main" && values.set !== "new") throw new Error("--set must be main or new");
+  const set = (values.set ?? "main") as QuestionSet;
+  if (!QUESTION_SETS.includes(set)) throw new Error(`--set must be one of ${QUESTION_SETS.join(", ")}`);
   // A resumed run says itself which set it is from.
-  const all = values.resume === undefined ? loadQuestions(values.set) : [...loadQuestions(), ...loadQuestions("new")];
+  const all = values.resume === undefined ? loadQuestions(set) : QUESTION_SETS.flatMap((s) => loadQuestions(s));
   const version = await ollamaVersion();
   if (!version) throw new Error(`Ollama does not answer at ${ollamaUrl("")}.`);
   const machine: RunFile["machine"] = {
@@ -145,7 +147,7 @@ async function main(): Promise<void> {
     questions = select(all, values.limit, values.only);
     const startedAt = new Date().toISOString();
     const partial = questions.length < all.length;
-    const runId = `${startedAt.slice(0, 19).replaceAll(":", "-")}-${variant}${values.set === "new" ? "-new" : ""}${partial ? "-partial" : ""}`;
+    const runId = `${startedAt.slice(0, 19).replaceAll(":", "-")}-${variant}${set === "main" ? "" : `-${set}`}${partial ? "-partial" : ""}`;
     path = join(RUNS, `${runId}.json`);
     run = {
       runId, startedAt, finishedAt: null, note: values.note ?? "",

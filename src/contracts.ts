@@ -52,7 +52,7 @@ const question = shape<Question>({
   from: text, to: text, time: clock, calendarDay, serviceDay,
 });
 
-const answer = shape<Answer>({ canGetHome: flag, trains: listOf(text), arrival: orNull(clock) });
+const answer = shape<Answer>({ canGetHome: flag, trains: listOf(text), arrival: orNull(clock), unsure: optional(flag) });
 const leg = shape<Leg>({ train: text, from: text, to: text, depart: clock, arrive: clock });
 const truth = shape<Truth>({ canGetHome: flag, legs: listOf(leg), arrival: orNull(clock) });
 const grade = shape<Grade>({
@@ -76,6 +76,7 @@ const step: Check = (value, at) => {
 const config = shape<AgentConfig>({
   variant: text, model: text, systemPrompt: text, temperature: number, seed: number, numCtx: count,
   think: flag, maxSteps: count, onwardStops: flag, calendarDay: flag, repeatNotice: flag, selfCheck: optional(flag), lastCall: optional(flag),
+  homeFromApp: optional(flag), admitDoubt: optional(flag),
 });
 const result = shape<QuestionResult>({
   question, truth, grade, answer: orNull(answer), error: orNull(text), steps: listOf(step),

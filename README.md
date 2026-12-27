@@ -13,7 +13,7 @@ An entry for the Sentry Agent Tracing Challenge on DEV. A small agent answers qu
 
 ```sh
 npm install
-npm run check                 # types, tests, and both sets of 40 questions
+npm run check                 # types, tests, and all three sets of 40 questions
 npm run verify                # recomputes every saved answer, grade and tool result; needs no model and no key
 npm run from-sentry -- <org> runs/<run>.json   # the same check with only what Sentry stored; needs the Sentry CLI
 export SENTRY_DSN="..."       # in the shell, never in a file
@@ -40,6 +40,7 @@ npm run run:all -- --variant baseline --note "first"
 | `self-check` | a yes is compared with the tool results already seen, and a contradiction is handed back |
 | `last-call` | at the step limit the agent is asked for its answer, not cut off |
 | `combined` | all six changes at once |
+| `app-home` | `combined`, but the self-check gets the two stations from the app, not from the model, and a yes that still fails it becomes "I am not sure" |
 
 Each run is saved in `runs/` after every question. Ctrl-C stops after the current question, and `--resume runs/<file>.json` continues.
 
@@ -48,6 +49,8 @@ The final measurement, most important runs first:
 caffeinate -i sh src/final.sh
 ```
 It ends with `data/questions-new.json`: 40 random trips that no change to the agent was tried on. The rule that picks the setting for them is in the script and was committed before the runs.
+
+`src/final-2.sh` came later and has not been run to the end yet: it measures `app-home`, asks 40 more unseen questions (`data/questions-third.json`), and runs each change on its own.
 
 `caffeinate -i` keeps a Mac awake; leave it out on other systems, and turn sleep off there. A computer that falls asleep makes requests time out, and those count as wrong answers.
 

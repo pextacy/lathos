@@ -6,6 +6,7 @@ export const TYPES: Record<QuestionType, string> = {
 
 export const REASONS: Record<Exclude<Grade["reason"], "ok">, string> = {
   no_answer: "Gave no usable answer",
+  not_sure: "Said it was not sure",
   said_no_but_possible: "Said no, but there was a way home",
   said_yes_but_impossible: "Said yes, but there was no way home",
   unknown_train: "Named a train that does not exist",

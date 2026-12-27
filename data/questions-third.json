@@ -1,0 +1,402 @@
+[
+  {
+    "id": "r01",
+    "type": "direct",
+    "text": "I'm stuck at Crossgate and it's 22:52 on Tuesday. Any chance of a train home to Millbrook?",
+    "from": "Crossgate",
+    "to": "Millbrook",
+    "time": "22:52",
+    "calendarDay": "Tuesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r02",
+    "type": "direct",
+    "text": "Wednesday, 22:17. I'm at Crossgate, I live in Ashby. Do I need a taxi or is there a train?",
+    "from": "Crossgate",
+    "to": "Ashby",
+    "time": "22:17",
+    "calendarDay": "Wednesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r03",
+    "type": "direct",
+    "text": "Is it too late to get from Saltmarsh home to Crossgate? It's Monday and 23:36.",
+    "from": "Saltmarsh",
+    "to": "Crossgate",
+    "time": "23:36",
+    "calendarDay": "Monday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r04",
+    "type": "direct",
+    "text": "My shift at Crossgate just ended. It's 23:04, Monday. Can I get back to Eastwick by train?",
+    "from": "Crossgate",
+    "to": "Eastwick",
+    "time": "23:04",
+    "calendarDay": "Monday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r05",
+    "type": "direct",
+    "text": "Party in Oldtown went on for a while, it's 23:31 on Saturday now. Will I still make it home to Fernhill?",
+    "from": "Oldtown",
+    "to": "Fernhill",
+    "time": "23:31",
+    "calendarDay": "Saturday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r06",
+    "type": "direct",
+    "text": "It's Monday, 22:13. How do I get home to Fernhill from Ashby, if I still can?",
+    "from": "Ashby",
+    "to": "Fernhill",
+    "time": "22:13",
+    "calendarDay": "Monday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r07",
+    "type": "direct",
+    "text": "Home is Crossgate, but right now I'm at Saltmarsh. It's 22:56 on Thursday. Can I get there tonight?",
+    "from": "Saltmarsh",
+    "to": "Crossgate",
+    "time": "22:56",
+    "calendarDay": "Thursday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r08",
+    "type": "direct",
+    "text": "I'd like to go home to Fernhill now. I'm at Oldtown, it's Wednesday, 22:20. Is that possible?",
+    "from": "Oldtown",
+    "to": "Fernhill",
+    "time": "22:20",
+    "calendarDay": "Wednesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r09",
+    "type": "direct",
+    "text": "I'm stuck at Fernhill and it's 22:26 on Monday. Any chance of a train home to Ashby?",
+    "from": "Fernhill",
+    "to": "Ashby",
+    "time": "22:26",
+    "calendarDay": "Monday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r10",
+    "type": "direct",
+    "text": "Wednesday, 23:06. I'm at Crossgate, I live in Saltmarsh. Do I need a taxi or is there a train?",
+    "from": "Crossgate",
+    "to": "Saltmarsh",
+    "time": "23:06",
+    "calendarDay": "Wednesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r11",
+    "type": "change",
+    "text": "Is it too late to get from Saltmarsh home to Oldtown? It's Friday and 22:41.",
+    "from": "Saltmarsh",
+    "to": "Oldtown",
+    "time": "22:41",
+    "calendarDay": "Friday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r12",
+    "type": "change",
+    "text": "My shift at Millbrook just ended. It's 22:47, Thursday. Can I get back to Eastwick by train?",
+    "from": "Millbrook",
+    "to": "Eastwick",
+    "time": "22:47",
+    "calendarDay": "Thursday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r13",
+    "type": "change",
+    "text": "Party in Saltmarsh went on for a while, it's 22:12 on Tuesday now. Will I still make it home to Oldtown?",
+    "from": "Saltmarsh",
+    "to": "Oldtown",
+    "time": "22:12",
+    "calendarDay": "Tuesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r14",
+    "type": "change",
+    "text": "It's Monday, 22:30. How do I get home to Fernhill from Harbour, if I still can?",
+    "from": "Harbour",
+    "to": "Fernhill",
+    "time": "22:30",
+    "calendarDay": "Monday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r15",
+    "type": "change",
+    "text": "Home is Harbour, but right now I'm at Oldtown. It's 22:02 on Friday. Can I get there tonight?",
+    "from": "Oldtown",
+    "to": "Harbour",
+    "time": "22:02",
+    "calendarDay": "Friday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r16",
+    "type": "change",
+    "text": "I'd like to go home to Oldtown now. I'm at Eastwick, it's Saturday, 22:45. Is that possible?",
+    "from": "Eastwick",
+    "to": "Oldtown",
+    "time": "22:45",
+    "calendarDay": "Saturday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r17",
+    "type": "change",
+    "text": "I'm stuck at Eastwick and it's 22:33 on Monday. Any chance of a train home to Oldtown?",
+    "from": "Eastwick",
+    "to": "Oldtown",
+    "time": "22:33",
+    "calendarDay": "Monday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r18",
+    "type": "change",
+    "text": "Wednesday, 23:16. I'm at Oldtown, I live in Eastwick. Do I need a taxi or is there a train?",
+    "from": "Oldtown",
+    "to": "Eastwick",
+    "time": "23:16",
+    "calendarDay": "Wednesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r19",
+    "type": "change",
+    "text": "Is it too late to get from Fernhill home to Eastwick? It's Wednesday and 22:39.",
+    "from": "Fernhill",
+    "to": "Eastwick",
+    "time": "22:39",
+    "calendarDay": "Wednesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r20",
+    "type": "change",
+    "text": "My shift at Ashby just ended. It's 22:18, Thursday. Can I get back to Harbour by train?",
+    "from": "Ashby",
+    "to": "Harbour",
+    "time": "22:18",
+    "calendarDay": "Thursday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r21",
+    "type": "after_midnight",
+    "text": "Party in Saltmarsh went on for a while, it's 23:51 on Monday now. Will I still make it home to Crossgate?",
+    "from": "Saltmarsh",
+    "to": "Crossgate",
+    "time": "23:51",
+    "calendarDay": "Monday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r22",
+    "type": "after_midnight",
+    "text": "It's Monday, 00:07. How do I get home to Crossgate from Harbour, if I still can?",
+    "from": "Harbour",
+    "to": "Crossgate",
+    "time": "00:07",
+    "calendarDay": "Monday",
+    "serviceDay": "sunday"
+  },
+  {
+    "id": "r23",
+    "type": "after_midnight",
+    "text": "Home is Eastwick, but right now I'm at Ashby. It's 23:34 on Wednesday. Can I get there tonight?",
+    "from": "Ashby",
+    "to": "Eastwick",
+    "time": "23:34",
+    "calendarDay": "Wednesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r24",
+    "type": "after_midnight",
+    "text": "I'd like to go home to Millbrook now. I'm at Eastwick, it's Sunday, 00:01. Is that possible?",
+    "from": "Eastwick",
+    "to": "Millbrook",
+    "time": "00:01",
+    "calendarDay": "Sunday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r25",
+    "type": "after_midnight",
+    "text": "I'm stuck at Oldtown and it's 23:45 on Tuesday. Any chance of a train home to Saltmarsh?",
+    "from": "Oldtown",
+    "to": "Saltmarsh",
+    "time": "23:45",
+    "calendarDay": "Tuesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r26",
+    "type": "after_midnight",
+    "text": "Sunday, 00:02. I'm at Crossgate, I live in Ashby. Do I need a taxi or is there a train?",
+    "from": "Crossgate",
+    "to": "Ashby",
+    "time": "00:02",
+    "calendarDay": "Sunday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r27",
+    "type": "after_midnight",
+    "text": "Is it too late to get from Harbour home to Millbrook? It's Saturday and 22:41.",
+    "from": "Harbour",
+    "to": "Millbrook",
+    "time": "22:41",
+    "calendarDay": "Saturday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r28",
+    "type": "after_midnight",
+    "text": "My shift at Saltmarsh just ended. It's 00:03, Saturday. Can I get back to Millbrook by train?",
+    "from": "Saltmarsh",
+    "to": "Millbrook",
+    "time": "00:03",
+    "calendarDay": "Saturday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r29",
+    "type": "after_midnight",
+    "text": "Party in Millbrook went on for a while, it's 23:56 on Tuesday now. Will I still make it home to Saltmarsh?",
+    "from": "Millbrook",
+    "to": "Saltmarsh",
+    "time": "23:56",
+    "calendarDay": "Tuesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r30",
+    "type": "after_midnight",
+    "text": "It's Wednesday, 00:00. How do I get home to Millbrook from Ashby, if I still can?",
+    "from": "Ashby",
+    "to": "Millbrook",
+    "time": "00:00",
+    "calendarDay": "Wednesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r31",
+    "type": "sunday",
+    "text": "Home is Crossgate, but right now I'm at Saltmarsh. It's 00:17 on Monday. Can I get there tonight?",
+    "from": "Saltmarsh",
+    "to": "Crossgate",
+    "time": "00:17",
+    "calendarDay": "Monday",
+    "serviceDay": "sunday"
+  },
+  {
+    "id": "r32",
+    "type": "sunday",
+    "text": "I'd like to go home to Fernhill now. I'm at Ashby, it's Monday, 00:07. Is that possible?",
+    "from": "Ashby",
+    "to": "Fernhill",
+    "time": "00:07",
+    "calendarDay": "Monday",
+    "serviceDay": "sunday"
+  },
+  {
+    "id": "r33",
+    "type": "sunday",
+    "text": "I'm stuck at Crossgate and it's 00:14 on Monday. Any chance of a train home to Fernhill?",
+    "from": "Crossgate",
+    "to": "Fernhill",
+    "time": "00:14",
+    "calendarDay": "Monday",
+    "serviceDay": "sunday"
+  },
+  {
+    "id": "r34",
+    "type": "sunday",
+    "text": "Monday, 00:30. I'm at Fernhill, I live in Ashby. Do I need a taxi or is there a train?",
+    "from": "Fernhill",
+    "to": "Ashby",
+    "time": "00:30",
+    "calendarDay": "Monday",
+    "serviceDay": "sunday"
+  },
+  {
+    "id": "r35",
+    "type": "sunday",
+    "text": "Is it too late to get from Harbour home to Ashby? It's Sunday and 22:11.",
+    "from": "Harbour",
+    "to": "Ashby",
+    "time": "22:11",
+    "calendarDay": "Sunday",
+    "serviceDay": "sunday"
+  },
+  {
+    "id": "r36",
+    "type": "no",
+    "text": "My shift at Harbour just ended. It's 00:45, Saturday. Can I get back to Fernhill by train?",
+    "from": "Harbour",
+    "to": "Fernhill",
+    "time": "00:45",
+    "calendarDay": "Saturday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r37",
+    "type": "no",
+    "text": "Party in Saltmarsh went on for a while, it's 00:42 on Tuesday now. Will I still make it home to Oldtown?",
+    "from": "Saltmarsh",
+    "to": "Oldtown",
+    "time": "00:42",
+    "calendarDay": "Tuesday",
+    "serviceDay": "weekday"
+  },
+  {
+    "id": "r38",
+    "type": "no",
+    "text": "It's Monday, 00:33. How do I get home to Ashby from Millbrook, if I still can?",
+    "from": "Millbrook",
+    "to": "Ashby",
+    "time": "00:33",
+    "calendarDay": "Monday",
+    "serviceDay": "sunday"
+  },
+  {
+    "id": "r39",
+    "type": "no",
+    "text": "Home is Fernhill, but right now I'm at Harbour. It's 00:27 on Monday. Can I get there tonight?",
+    "from": "Harbour",
+    "to": "Fernhill",
+    "time": "00:27",
+    "calendarDay": "Monday",
+    "serviceDay": "sunday"
+  },
+  {
+    "id": "r40",
+    "type": "no",
+    "text": "I'd like to go home to Millbrook now. I'm at Oldtown, it's Monday, 00:17. Is that possible?",
+    "from": "Oldtown",
+    "to": "Millbrook",
+    "time": "00:17",
+    "calendarDay": "Monday",
+    "serviceDay": "sunday"
+  }
+]

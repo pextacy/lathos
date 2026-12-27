@@ -40,8 +40,14 @@ Work in this order:
 4. Call stops for those trains until one reaches home. Name the trains in the order they are taken.
 5. Answer no only after you have checked the later trains and the places to change. Never make the same call twice, and answer as soon as you have a journey that works.`;
 
+const combined: AgentConfig = {
+  ...baseline, variant: "combined", systemPrompt: baselinePrompt + procedure,
+  onwardStops: true, calendarDay: true, repeatNotice: true, selfCheck: true, lastCall: true,
+};
+
 // Each variant is the baseline plus one change, so a change that hurts cannot hide in the next one.
-// "combined" is the exception: every change at once, to see whether they add up.
+// "combined" is the exception: every change at once, to see whether they add up. "app-home" is combined plus the
+// repair of its check: the stations come from the app, and a yes that still fails the check is not given.
 export const VARIANTS: Record<string, AgentConfig> = {
   baseline,
   "onward-stops": { ...baseline, variant: "onward-stops", onwardStops: true },
@@ -50,8 +56,6 @@ export const VARIANTS: Record<string, AgentConfig> = {
   procedure: { ...baseline, variant: "procedure", systemPrompt: baselinePrompt + procedure },
   "self-check": { ...baseline, variant: "self-check", selfCheck: true },
   "last-call": { ...baseline, variant: "last-call", lastCall: true },
-  combined: {
-    ...baseline, variant: "combined", systemPrompt: baselinePrompt + procedure,
-    onwardStops: true, calendarDay: true, repeatNotice: true, selfCheck: true, lastCall: true,
-  },
+  combined,
+  "app-home": { ...combined, variant: "app-home", homeFromApp: true, admitDoubt: true },
 };

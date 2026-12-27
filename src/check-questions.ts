@@ -10,10 +10,14 @@ const KEYS = "calendarDay,from,id,serviceDay,text,time,to,type";
 const MIDNIGHT = 24 * 60;
 const COACHING = /remember|careful|keep in mind|note that|bear in mind|service day|timetable|minutes to change/i;
 
-/** "new" holds 40 more questions that no change to the agent was tried on before it was final. */
-export type QuestionSet = "main" | "new";
-const FILES: Record<QuestionSet, string> = { main: "questions.json", new: "questions-new.json" };
-const PREFIX: Record<QuestionSet, string> = { main: "q", new: "n" };
+/**
+ * "new" holds 40 more questions that no change to the agent was tried on before it was final. Reading its traces led to
+ * app-home, so "third" holds another 40, drawn after that variant was written and before it was run.
+ */
+export const QUESTION_SETS = ["main", "new", "third"] as const;
+export type QuestionSet = (typeof QUESTION_SETS)[number];
+export const FILES: Record<QuestionSet, string> = { main: "questions.json", new: "questions-new.json", third: "questions-third.json" };
+export const PREFIX: Record<QuestionSet, string> = { main: "q", new: "n", third: "r" };
 
 export function loadQuestions(set: QuestionSet = "main"): Question[] {
   return parseQuestions(JSON.parse(readFileSync(new URL(`../data/${FILES[set]}`, import.meta.url), "utf8")));
@@ -88,19 +92,20 @@ export function checkQuestions(t: Timetable, questions: Question[], set: Questio
 
 if (import.meta.main) {
   const t = loadTimetable();
-  const main = loadQuestions(), fresh = loadQuestions("new");
-  for (const q of [...main, ...fresh]) {
+  const sets = QUESTION_SETS.map((set) => ({ set, questions: loadQuestions(set) }));
+  const all = sets.flatMap((s) => s.questions);
+  for (const q of all) {
     const truth = solve(t, q);
     const legs = truth.legs.map((l) => `${l.train} ${l.from} ${l.depart} - ${l.to} ${l.arrive}`).join(", ");
     const answer = truth.canGetHome ? `yes, ${truth.arrival}: ${legs}` : `no${isNearMiss(t, q) ? " (a change is 1 or 2 minutes short)" : ""}`;
     console.log(`${q.id}  ${q.type.padEnd(14)}  ${q.serviceDay.padEnd(7)}  ${q.text}\n     ${answer}`);
   }
   const trip = (q: Question) => [q.from, q.to, q.time, q.serviceDay].join();
-  const known = new Set(main.map(trip));
+  const trips = all.map(trip);
   const problems = [
-    ...checkQuestions(t, main), ...checkQuestions(t, fresh, "new"),
-    ...fresh.filter((q) => known.has(trip(q))).map((q) => `${q.id}: the same trip is in the main set`),
+    ...sets.flatMap(({ set, questions }) => checkQuestions(t, questions, set)),
+    ...all.filter((q, i) => trips.indexOf(trip(q)) !== i).map((q) => `${q.id}: the same trip was asked before`),
   ];
-  console.log(problems.length ? `\n${problems.length} problems:\n${problems.join("\n")}` : `\nAll ${main.length + fresh.length} questions check out.`);
+  console.log(problems.length ? `\n${problems.length} problems:\n${problems.join("\n")}` : `\nAll ${all.length} questions check out.`);
   if (problems.length) process.exitCode = 1;
 }

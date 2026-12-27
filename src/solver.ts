@@ -91,6 +91,8 @@ export function grade(t: Timetable, trip: Trip, answer: Answer | null): Grade {
   const wrong = (reason: Grade["reason"], detail: string): Grade => ({ right: false, reason, detail, arrivalMatches: null });
   if (!answer) return wrong("no_answer", "The agent gave no usable answer.");
 
+  if (answer.unsure) return wrong("not_sure", `The agent said it was not sure, and held back ${answer.trains.join(", ") || "a yes without a train"}.`);
+
   const truth = solve(t, trip);
   const where = `${trip.from} to ${trip.to} from ${trip.time} (${trip.serviceDay})`;
   if (!answer.canGetHome) {

@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 const FILES = [
   "src/agent.ts", "src/contracts.ts", "src/tools.ts", "src/check.ts", "src/solver.ts", "src/time.ts",
-  "data/timetable.json", "data/questions.json", "data/questions-new.json",
+  "data/timetable.json", "data/questions.json", "data/questions-new.json", "data/questions-third.json",
 ];
 
 /** Identifies everything besides the config that can change a result. */

@@ -1,11 +1,15 @@
-/** Writes data/questions-new.json: 40 random trips, drawn once from a fixed seed. The solver decides which kind each one is. */
+/**
+ * Writes data/questions-new.json, or with "third" data/questions-third.json: 40 random trips, drawn once from a fixed seed.
+ * The solver decides which kind each one is.
+ */
 import { writeFileSync } from "node:fs";
-import { hasDirectTrain, isNearMiss, loadQuestions } from "./check-questions.ts";
+import { FILES, PREFIX, hasDirectTrain, isNearMiss, loadQuestions } from "./check-questions.ts";
 import { loadTimetable, solve } from "./solver.ts";
 import { WEEK, serviceDayOf, toClock, toService } from "./time.ts";
 import type { CalendarDay, Question, QuestionType } from "./types.ts";
 
-let state = 20261226;
+const set = process.argv[2] === "third" ? "third" : "new";
+let state = set === "third" ? 20261227 : 20261226;
 /** mulberry32: small, and the same on every machine. */
 function random(): number {
   state = (state + 0x6d2b79f5) | 0;
@@ -29,7 +33,7 @@ const PHRASES: ((q: Trip) => string)[] = [
 
 const t = loadTimetable();
 const key = (q: Trip) => [q.from, q.to, q.time, q.serviceDay].join();
-const used = new Set(loadQuestions().map(key));
+const used = new Set([...loadQuestions(), ...(set === "third" ? loadQuestions("new") : [])].map(key));
 
 function draw(type: QuestionType, nearMiss: boolean | null, early: boolean | null, day?: CalendarDay): Question {
   for (;;) {
@@ -60,6 +64,6 @@ const questions = [
   ...Array.from({ length: 10 }, (_, i) => draw("after_midnight", null, i % 2 === 1, i === 1 ? "Monday" : i === 3 ? "Sunday" : undefined)),
   ...Array.from({ length: 5 }, () => draw("sunday", null, null)),
   ...Array.from({ length: 5 }, (_, i) => draw("no", i < 2, null)),
-].map((q, i): Question => ({ ...q, id: `n${String(i + 1).padStart(2, "0")}`, text: PHRASES[i % PHRASES.length]!(q) }));
-writeFileSync(new URL("../data/questions-new.json", import.meta.url), JSON.stringify(questions, null, 2) + "\n");
-console.log(`data/questions-new.json: ${questions.length} questions`);
+].map((q, i): Question => ({ ...q, id: `${PREFIX[set]}${String(i + 1).padStart(2, "0")}`, text: PHRASES[i % PHRASES.length]!(q) }));
+writeFileSync(new URL(`../data/${FILES[set]}`, import.meta.url), JSON.stringify(questions, null, 2) + "\n");
+console.log(`data/${FILES[set]}: ${questions.length} questions`);

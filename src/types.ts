@@ -39,7 +39,13 @@ export interface Question {
 }
 
 /** The agent's structured final answer. trains is in travel order, [] when canGetHome is false. */
-export interface Answer { canGetHome: boolean; trains: string[]; arrival: Clock | null }
+export interface Answer {
+  canGetHome: boolean;
+  trains: string[];
+  arrival: Clock | null;
+  /** The loop held this yes back: the check still found a contradiction. The person is told "I am not sure". */
+  unsure?: true;
+}
 
 export interface Leg { train: string; from: string; to: string; depart: Clock; arrive: Clock }
 
@@ -47,7 +53,7 @@ export interface Leg { train: string; from: string; to: string; depart: Clock; a
 export interface Truth { canGetHome: boolean; legs: Leg[]; arrival: Clock | null }
 
 export const REASONS = [
-  "ok", "no_answer", "said_no_but_possible", "said_yes_but_impossible",
+  "ok", "no_answer", "not_sure", "said_no_but_possible", "said_yes_but_impossible",
   "unknown_train", "wrong_day", "already_left", "missed_connection", "does_not_connect",
 ] as const;
 
@@ -109,6 +115,10 @@ export interface AgentConfig {
   selfCheck?: boolean;
   /** At the step limit the agent is asked for its answer, where the baseline gives none. */
   lastCall?: boolean;
+  /** The self-check gets the two stations from the app, where the person entered them, and not from the model. */
+  homeFromApp?: boolean;
+  /** A yes that still fails the self-check at the end is not given: the agent says it is not sure. */
+  admitDoubt?: boolean;
 }
 
 export interface AgentResult {

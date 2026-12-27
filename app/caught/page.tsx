@@ -7,9 +7,12 @@ import { inOrder, mainRun, questionPath, allRuns, runName } from "../runs.ts";
 
 export const metadata: Metadata = { title: "Caught without the answer" };
 
+/** A yes that was held back was not given. */
+const saidYes = (r: PageResult) => Boolean(r.answer?.canGetHome && !r.answer.unsure);
+
 /** With the check built in, the agent also writes down where home is. Here it wrote another station, and still said yes. */
 const moved = allRuns.flatMap((run) => (run.config.selfCheck ? inOrder(run) : []).flatMap((r) => {
-  if (!r.answer?.canGetHome || r.grade.right) return [];
+  if (!saidYes(r) || r.grade.right) return [];
   const last = r.steps.findLast((s) => s.kind === "chat");
   const { home } = JSON.parse(last!.content) as { home?: string };
   return home && home !== r.question.to ? [{ run, r, home }] : [];
@@ -19,7 +22,7 @@ const problemOf = ({ question: q, answer, steps }: PageResult) =>
   answer ? contradiction(answer, steps, { from: q.from, home: q.to }) : null;
 
 function check(run: PageRun) {
-  const yes = run.results.filter((r) => r.answer?.canGetHome);
+  const yes = run.results.filter(saidYes);
   const flagged = yes.filter((r) => problemOf(r));
   return {
     run, yes: yes.length, wrong: yes.filter((r) => !r.grade.right).length,
@@ -36,7 +39,7 @@ export default function CaughtPage() {
     const problem = r.grade.right ? null : problemOf(r);
     return problem ? [{ r, problem }] : [];
   });
-  const missed = inOrder(shown).filter((r) => !r.grade.right && r.answer?.canGetHome && !problemOf(r));
+  const missed = inOrder(shown).filter((r) => !r.grade.right && saidYes(r) && !problemOf(r));
   return (
     <>
       <h1>The proof was already in the trace</h1>

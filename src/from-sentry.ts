@@ -35,7 +35,7 @@ async function rows(op: string, fields: string[]): Promise<Row[]> {
 const RIGHT = "tags[lathos.right,boolean]";
 const kept = new Set(saved.results.map((r) => r.traceId));
 const found = await Promise.all([
-  rows("gen_ai.invoke_agent", [RIGHT, "gen_ai.output.messages", "gen_ai.usage.total_tokens", "error.type"]),
+  rows("gen_ai.invoke_agent", [RIGHT, "lathos.reason", "gen_ai.output.messages", "gen_ai.usage.total_tokens", "error.type"]),
   rows("gen_ai.chat", ["gen_ai.usage.total_tokens"]),
   rows("gen_ai.execute_tool", ["gen_ai.tool.name", "gen_ai.tool.call.arguments", "gen_ai.tool.call.result", "error.type"]),
 ]);
@@ -54,7 +54,8 @@ function answerOf(agent: Row): Answer | null {
 const totals = { wrongYes: 0, caught: 0, falseAlarms: 0 };
 for (const agent of agents) {
   const answer = answerOf(agent);
-  if (!answer?.canGetHome) continue;
+  // A yes that was held back was not given.
+  if (!answer?.canGetHome || agent["lathos.reason"] === "not_sure") continue;
   // Only the two station names come from here, never the true answer.
   const { from, to } = saved.results.find((r) => r.question.id === agent["lathos.question_id"])!.question;
   const steps = tools.filter((t) => t.trace === agent.trace && t["gen_ai.tool.name"] !== "self_check").map((t): Step => ({

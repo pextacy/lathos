@@ -17,7 +17,7 @@ function toRound(result: PageResult): Round {
     text: q.text,
     trip: `${q.from} to ${q.to}, ${q.time}`,
     possible: truth.canGetHome,
-    agent: answer?.canGetHome ?? null,
+    agent: answer && !answer.unsure ? answer.canGetHome : null,
     outcome: first
       ? `There is a way: leave ${q.from} at ${first.depart}, arrive at ${truth.arrival}.`
       : `Nothing gets you from ${q.from} to ${q.to} any more.`,

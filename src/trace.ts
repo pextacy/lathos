@@ -150,7 +150,7 @@ function finish(span: Sentry.Span, r: AgentResult, g: Grade | null): void {
       toMessages([{ role: "assistant", content: last.content, toolCalls: last.toolCalls }],
         chats.slice(0, -1).reduce((n, s) => n + s.toolCalls.length, 0)));
   }
-  if (r.answer) span.setAttribute("lathos.can_get_home", r.answer.canGetHome);
+  if (r.answer) span.setAttributes({ "lathos.can_get_home": r.answer.canGetHome, "lathos.unsure": Boolean(r.answer.unsure) });
   if (g) span.setAttributes({ "lathos.right": g.right, "lathos.reason": g.reason });
   if (g && g.arrivalMatches !== null) span.setAttribute("lathos.arrival_matches", g.arrivalMatches);
   if (r.error !== null) markError(span, loopErrorType(r.error), r.error);

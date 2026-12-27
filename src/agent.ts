@@ -97,13 +97,17 @@ function parseEnds(t: Timetable, content: string): Ends | null {
   }
 }
 
-export async function askAgent(t: Timetable, questionText: string, config: AgentConfig): Promise<AgentResult> {
+/** trip holds the two stations as the person entered them in the app. Only homeFromApp uses it, and the model never sees it. */
+export async function askAgent(t: Timetable, questionText: string, config: AgentConfig, trip: Ends | null = null): Promise<AgentResult> {
+  if (config.homeFromApp && !trip) throw new Error(`${config.variant} needs the two stations from the app.`);
   const start = performance.now();
   const elapsed = () => Math.round(performance.now() - start);
   const steps: Step[] = [];
   const offered = toolsFor(config);
   const seen = new Set<string>();
-  let ends: Ends | null = null;
+  /** The model writes down the two stations only when the app does not supply them. */
+  const asksEnds = Boolean(config.selfCheck && !config.homeFromApp);
+  let ends: Ends | null = config.homeFromApp ? trip : null;
   const messages: ChatMessage[] = [
     { role: "system", content: config.systemPrompt },
     { role: "user", content: questionText },
@@ -113,7 +117,7 @@ export async function askAgent(t: Timetable, questionText: string, config: Agent
     const tools = final ? [] : offered;
     const step = await withChat({ config, messages: [...messages], tools }, async (): Promise<ChatStep> => {
       const startedMs = elapsed();
-      const body = await requestChat(config, messages, final ? { format: config.selfCheck ? checkedSchema : answerSchema } : { tools });
+      const body = await requestChat(config, messages, final ? { format: asksEnds ? checkedSchema : answerSchema } : { tools });
       return {
         kind: "chat",
         startedMs,
@@ -151,12 +155,12 @@ export async function askAgent(t: Timetable, questionText: string, config: Agent
   async function finalAnswer(): Promise<Answer> {
     messages.push({
       role: "user",
-      content: config.selfCheck
+      content: asksEnds
         ? "Give your final answer as JSON with the fields from (the station where they are), home (their home station), canGetHome, trains and arrival."
         : "Give your final answer as JSON with the fields canGetHome, trains and arrival.",
     });
     const { content } = await chat(true);
-    ends = config.selfCheck ? parseEnds(t, content) : null;
+    if (asksEnds) ends = parseEnds(t, content);
     return parseAnswer(content);
   }
 
@@ -175,13 +179,20 @@ export async function askAgent(t: Timetable, questionText: string, config: Agent
     return problem;
   }
 
+  /** The last word: a yes that fails the check even now is held back. */
+  async function settle(answer: Answer): Promise<Answer> {
+    return config.admitDoubt && answer.canGetHome && (await selfCheck(answer)) ? { ...answer, unsure: true } : answer;
+  }
+
   async function loop(): Promise<Answer> {
     let checks = 0;
     for (let i = 0; i < config.maxSteps; i++) {
       const { toolCalls } = await chat(false);
       if (toolCalls.length === 0) {
         const answer = await finalAnswer();
-        const problem = config.selfCheck && checks < MAX_CHECKS && i + 1 < config.maxSteps ? await selfCheck(answer) : null;
+        // With no turn or no check left, the answer cannot be sent back any more.
+        if (!config.selfCheck || checks >= MAX_CHECKS || i + 1 >= config.maxSteps) return settle(answer);
+        const problem = await selfCheck(answer);
         if (!problem) return answer;
         checks++;
         messages.push({ role: "user", content: `Your answer does not fit what the tools returned. ${problem} Use the tools to find a journey that works, then answer again.` });
@@ -190,7 +201,7 @@ export async function askAgent(t: Timetable, questionText: string, config: Agent
     }
     if (config.lastCall) {
       messages.push({ role: "user", content: "You cannot look anything up any more. Decide with what the tools have returned." });
-      return finalAnswer();
+      return settle(await finalAnswer());
     }
     throw new Error(`Step limit reached: still calling tools after ${config.maxSteps} chat calls`);
   }

@@ -5,18 +5,19 @@ import { homedir } from "node:os";
 import { test } from "node:test";
 import { askAgent, ollamaUrl } from "../src/agent.ts";
 import { contradiction } from "../src/check.ts";
+import type { Ends } from "../src/check.ts";
 import { VARIANTS } from "../src/config.ts";
-import { loadTimetable } from "../src/solver.ts";
+import { grade, loadTimetable } from "../src/solver.ts";
 import { callTool } from "../src/tools.ts";
 import type { Step } from "../src/types.ts";
 
 /** Runs one question against a stub Ollama that gives the same reply every time. */
-async function ask(status: number, body: string, variant = "baseline") {
+async function ask(status: number, body: string, variant = "baseline", trip: Ends | null = null) {
   const server = createServer((_, res) => res.writeHead(status).end(body)).listen(0, "127.0.0.1");
   await new Promise((done) => server.once("listening", done));
   process.env.OLLAMA_HOST = `127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
-    return await askAgent(loadTimetable(), "?", VARIANTS[variant]!);
+    return await askAgent(loadTimetable(), "?", VARIANTS[variant]!, trip);
   } finally {
     server.close();
   }
@@ -108,4 +109,17 @@ test("a contradiction is found only in what the agent has seen", () => {
   assert.equal(contradiction(yes("T463"), opened("T463"), trip), "T463 does not take you to Eastwick.");
   assert.equal(contradiction(yes("T362"), opened("T362"), trip), "T362 does not leave from Millbrook.");
   assert.match(contradiction(yes("T964", "T379"), [...opened("T964", "T379"), see("change_time", { station: "Crossgate" })])!, /changing takes 4 minutes/);
+});
+
+test("app-home checks against the stations from the app, and holds back a yes it cannot support", async () => {
+  const yes = reply({ from: "Ashby", home: "Crossgate", canGetHome: true, trains: ["T362"], arrival: null });
+  const trip = { from: "Ashby", home: "Millbrook" };
+  const r = await ask(200, yes, "app-home", trip);
+  assert.deepEqual(r.answer, { canGetHome: true, trains: ["T362"], arrival: null, unsure: true });
+  assert.equal(r.steps.filter((s) => s.kind === "tool" && s.name === "self_check").length, 3);
+  const verdict = grade(loadTimetable(), { ...trip, to: trip.home, time: "22:00", serviceDay: "weekday" }, r.answer);
+  assert.deepEqual([verdict.right, verdict.reason], [false, "not_sure"]);
+  const no = await ask(200, reply({ canGetHome: false, trains: [], arrival: null }), "app-home", trip);
+  assert.deepEqual(no.answer, { canGetHome: false, trains: [], arrival: null });
+  await assert.rejects(ask(200, yes, "app-home"), /needs the two stations/);
 });

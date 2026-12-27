@@ -2,13 +2,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { loadQuestions } from "./check-questions.ts";
+import { QUESTION_SETS, loadQuestions } from "./check-questions.ts";
 import { parseRun } from "./contracts.ts";
 import { grade, loadTimetable, solve } from "./solver.ts";
 import { callTool } from "./tools.ts";
 
 const t = loadTimetable();
-const known = new Map([...loadQuestions(), ...loadQuestions("new")].map((q) => [q.id, q]));
+const known = new Map(QUESTION_SETS.flatMap((set) => loadQuestions(set)).map((q) => [q.id, q]));
 const RUNS = join(import.meta.dirname, "../runs");
 let bad = 0;
 for (const file of readdirSync(RUNS).filter((f) => f.endsWith(".json")).sort()) {

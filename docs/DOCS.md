@@ -8,12 +8,14 @@ Node.js and TypeScript, `@sentry/node`, a tool-calling open-weight model through
 data/timetable.json     fictional network
 data/questions.json     40 questions
 data/questions-new.json 40 more, kept for the end
+data/questions-third.json  another 40, drawn before app-home was run
 src/solver.ts           the right answer, no model
 src/tools.ts            what the agent may call
 src/agent.ts            the loop
 src/check.ts            compares a yes with what the agent has already seen
 src/final.sh            the final measurement
-src/make-questions.ts   writes data/questions-new.json
+src/final-2.sh          the second one: app-home, the third set, each change alone
+src/make-questions.ts   writes data/questions-new.json and data/questions-third.json
 src/config.ts           the baseline and its variants
 src/trace.ts            Sentry setup and spans
 src/run.ts              runs all questions, saves results
